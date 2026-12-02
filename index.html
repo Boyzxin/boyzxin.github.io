@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="blue">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="boyzxin — Farklı türlerde 10 modern HTML5 oyunun tek çatı altında buluştuğu hızlı, karanlık temalı Türkçe oyun platformu." />
+  <meta name="description" content="boyzxin — Farklı türlerde 12 modern HTML5 oyun ve refleks aracının tek çatı altında buluştuğu hızlı, karanlık temalı Türkçe oyun platformu." />
   <title>boyzxin | Modern Web Oyun Platformu</title>
 
   <!-- Modern Oyun & Arayüz Fontları -->
@@ -16,40 +16,78 @@
 <body>
   <!-- Neon Arka Plan Efektleri -->
   <div class="cyber-bg" aria-hidden="true">
-    <div class="neon-glow glow-cyan"></div>
-    <div class="neon-glow glow-purple"></div>
-    <div class="neon-glow glow-pink"></div>
+    <div class="neon-glow glow-primary"></div>
+    <div class="neon-glow glow-secondary"></div>
+    <div class="neon-glow glow-tertiary"></div>
     <div class="cyber-grid"></div>
   </div>
 
-  <!-- ÜST SABİT NAVİGASYON (3 Sekme: Ana Sayfa, Oyunlar, İletişim) -->
+  <!-- ÜST SABİT NAVİGASYON (3 Sekme + Ses Kontrolü + Tema Seçici) -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
-      <a href="#ana-sayfa" class="brand" data-nav="ana-sayfa" aria-label="boyzxin Ana Sayfa">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="6" y1="12" x2="10" y2="12"></line>
-            <line x1="8" y1="10" x2="8" y2="14"></line>
-            <line x1="15" y1="13" x2="15.01" y2="13"></line>
-            <line x1="18" y1="11" x2="18.01" y2="11"></line>
-            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
-          </svg>
-        </span>
-        <span class="brand-text">boyz<span class="brand-accent">xin</span></span>
-      </a>
+      <div class="nav-left">
+        <a href="#ana-sayfa" class="brand" data-nav="ana-sayfa" aria-label="boyzxin Ana Sayfa">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="6" y1="12" x2="10" y2="12"></line>
+              <line x1="8" y1="10" x2="8" y2="14"></line>
+              <line x1="15" y1="13" x2="15.01" y2="13"></line>
+              <line x1="18" y1="11" x2="18.01" y2="11"></line>
+              <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            </svg>
+          </span>
+          <span class="brand-text">boyz<span class="brand-accent">xin</span></span>
+        </a>
+      </div>
 
+      <!-- 3 Ana Sekme -->
       <nav class="nav-tabs" id="navTabs" role="tablist" aria-label="Ana Menü">
         <button type="button" class="nav-tab active" data-tab="ana-sayfa" role="tab" aria-selected="true">
           Ana Sayfa
         </button>
         <button type="button" class="nav-tab" data-tab="oyunlar" role="tab" aria-selected="false">
           Oyunlar
-          <span class="nav-badge" id="totalGamesBadge">10</span>
+          <span class="nav-badge" id="totalGamesBadge">12</span>
         </button>
         <button type="button" class="nav-tab" data-tab="iletisim" role="tab" aria-selected="false">
           İletişim
         </button>
       </nav>
+
+      <!-- Sağ Araç Çubuğu: Müzik + Ses Seviyesi + Ses Efektleri + Tema Seçici -->
+      <div class="nav-utilities" id="navUtilities">
+        <div class="audio-controls" aria-label="Ses Kontrolleri">
+          <button type="button" class="util-btn active" id="musicToggleBtn" title="Arka Plan Müziğini Aç/Kapat" aria-pressed="true">
+            <span id="musicBtnIcon">🎵</span>
+            <span class="util-label">Müzik</span>
+          </button>
+
+          <div class="volume-wrap" title="Ses Seviyesi">
+            <input
+              type="range"
+              id="volumeSlider"
+              class="volume-slider"
+              min="0"
+              max="100"
+              value="45"
+              aria-label="Ses Seviyesi"
+            />
+          </div>
+
+          <button type="button" class="util-btn active" id="sfxToggleBtn" title="Oyun İçi Ses Efektlerini Aç/Kapat" aria-pressed="true">
+            <span id="sfxBtnIcon">🔊</span>
+            <span class="util-label">Ses Efektleri</span>
+          </button>
+        </div>
+
+        <!-- Neon Tema Seçici (Mavi, Mor, Kırmızı, Yeşil) -->
+        <div class="theme-picker" id="themePicker" role="group" aria-label="Neon Vurgu Rengi Seçici">
+          <button type="button" class="theme-dot theme-blue active" data-theme="blue" title="Mavi Neon Tema" aria-label="Mavi Tema"></button>
+          <button type="button" class="theme-dot theme-purple" data-theme="purple" title="Mor Neon Tema" aria-label="Mor Tema"></button>
+          <button type="button" class="theme-dot theme-red" data-theme="red" title="Kırmızı Neon Tema" aria-label="Kırmızı Tema"></button>
+          <button type="button" class="theme-dot theme-green" data-theme="green" title="Yeşil Neon Tema" aria-label="Yeşil Tema"></button>
+        </div>
+      </div>
 
       <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menüyü Aç/Kapat" aria-expanded="false">
         <span></span>
@@ -78,8 +116,8 @@
 
             <p class="hero-subtitle">
               <strong>boyzxin</strong> oyun arenasında aksiyon, refleks, bulmaca ve klasik atari türlerindeki
-              onlarca eğlenceli oyunu indirme veya kurulum gerektirmeden tek çatı altında anında oynayın.
-              Rekorlarınızı kırın ve hızınızı test edin!
+              oyunları ve hız testlerini indirme gerektirmeden tek çatı altında anında oynayın.
+              XP kazanın, seviye atlayın ve başarım rozetlerini toplayın!
             </p>
 
             <div class="hero-actions">
@@ -96,16 +134,16 @@
 
             <div class="hero-stats">
               <div class="stat-box">
-                <span class="stat-val" id="statGameCount">10</span>
-                <span class="stat-lbl">Oynanabilir Oyun</span>
+                <span class="stat-val" id="statGameCount">12</span>
+                <span class="stat-lbl">Oyun &amp; Test Aracı</span>
               </div>
               <div class="stat-box">
-                <span class="stat-val">4</span>
-                <span class="stat-lbl">Farklı Kategori</span>
+                <span class="stat-val" id="statPlayerLevel">Sv. 1</span>
+                <span class="stat-lbl" id="statPlayerRank">Çaylak Oyuncu</span>
               </div>
               <div class="stat-box">
-                <span class="stat-val">%100</span>
-                <span class="stat-lbl">Mobil &amp; PC Uyumlu</span>
+                <span class="stat-val" id="statFavCount">0</span>
+                <span class="stat-lbl">Favori Oyun</span>
               </div>
               <div class="stat-box">
                 <span class="stat-val" id="statTotalScore">0</span>
@@ -126,8 +164,54 @@
           </div>
         </div>
 
-        <!-- Öne Çıkan Oyunlar Önizleme Bölümü -->
-        <div class="featured-section">
+        <!-- OYUNCU SEVİYE (XP) & BAŞARIM ROZETLERİ PANELİ -->
+        <div class="progression-card">
+          <div class="xp-header">
+            <div class="xp-identity">
+              <div class="level-shield" id="xpLevelBadge">1</div>
+              <div>
+                <div class="xp-rank-row">
+                  <h2 class="xp-title" id="xpRankTitle">Seviye 1 — Çaylak Oyuncu</h2>
+                  <span class="xp-Unlocked-count" id="achSummaryBadge">0 / 6 Rozet</span>
+                </div>
+                <p class="xp-sub">Oyun oynayarak, yeni rekorlar kırarak ve rozet açarak XP kazanın.</p>
+              </div>
+            </div>
+            <div class="xp-numbers" id="xpNumbersText">0 / 150 XP</div>
+          </div>
+
+          <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpProgressBarWrap">
+            <div class="xp-bar-fill" id="xpBarFill" style="width: 0%;"></div>
+          </div>
+
+          <div class="achievements-grid" id="achievementsGrid">
+            <!-- JS ile 6 başarım rozeti oluşturulur -->
+          </div>
+        </div>
+
+        <!-- FAVORİLERİM BÖLÜMÜ -->
+        <div class="home-section" id="favoritesSection">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">KİŞİSEL LİSTENİZ</span>
+              <h2 class="section-title">⭐ Favorilerim</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="homeRandomFavAreaBtn">
+              🎲 Rastgele Oyun Aç
+            </button>
+          </div>
+
+          <div class="games-grid" id="favoriteGamesGrid"></div>
+
+          <div class="fav-empty-box" id="emptyFavoritesBox">
+            <span class="fav-empty-star">⭐</span>
+            <p>Henüz favori oyun eklemediniz. Herhangi bir oyun kartının sağ üstündeki <strong>yıldız (☆)</strong> butonuna tıklayarak sevdiğiniz oyunları buraya sabitleyebilirsiniz!</p>
+            <button type="button" class="btn btn-outline btn-sm" id="browseForFavsBtn">Oyunlara Göz At →</button>
+          </div>
+        </div>
+
+        <!-- ÖNE ÇIKAN OYUNLAR BÖLÜMÜ -->
+        <div class="home-section">
           <div class="section-head">
             <div>
               <span class="section-kicker">POPÜLER SEÇKİ</span>
@@ -151,15 +235,19 @@
         <div class="games-header">
           <div>
             <span class="section-kicker">BOYZ<span>XIN</span> KÜTÜPHANESİ</span>
-            <h2 class="section-title">Tüm Oyunlar</h2>
-            <p class="section-desc">Bir oyuna tıklayarak anında oynamaya başlayın. En yüksek skorlarınız tarayıcınıza otomatik kaydedilir.</p>
+            <h2 class="section-title">Tüm Oyunlar &amp; Refleks Araçları</h2>
+            <p class="section-desc">Bir oyuna tıklayarak anında oynamaya başlayın. Yıldız simgesiyle favorilerinize ekleyin; skor ve XP ilerlemeniz otomatik kaydedilir.</p>
           </div>
+          <button type="button" class="btn btn-outline" id="gamesTabRandomBtn">
+            🎲 Rastgele Oyun Aç
+          </button>
         </div>
 
         <!-- Kategori Filtreleme & Arama Çubuğu -->
         <div class="controls-toolbar">
           <div class="category-filters" id="categoryFilters" role="tablist" aria-label="Oyun Kategorileri">
             <button type="button" class="filter-chip active" data-category="Tümü">Tümü</button>
+            <button type="button" class="filter-chip" data-category="Favoriler">⭐ Favorilerim</button>
             <button type="button" class="filter-chip" data-category="Aksiyon">Aksiyon</button>
             <button type="button" class="filter-chip" data-category="Refleks">Refleks</button>
             <button type="button" class="filter-chip" data-category="Bulmaca">Bulmaca</button>
@@ -175,7 +263,7 @@
               type="search"
               id="gameSearchInput"
               class="search-input"
-              placeholder="Oyun ara... (ör: Yılan, 2048, Yarış)"
+              placeholder="Oyun veya test ara... (ör: Tepki, CPS, Yılan, 2048)"
               aria-label="Oyun ara"
             />
           </div>
@@ -189,8 +277,8 @@
         <!-- Arama Sonucu Bulunamadı Durumu -->
         <div class="empty-state" id="emptyGamesState" hidden>
           <div class="empty-icon">🕹️</div>
-          <h3>Aramanızla eşleşen oyun bulunamadı</h3>
-          <p>Farklı bir anahtar kelime deneyin veya kategori filtresini sıfırlayın.</p>
+          <h3 id="emptyGamesTitle">Aramanızla eşleşen oyun bulunamadı</h3>
+          <p id="emptyGamesDesc">Farklı bir anahtar kelime deneyin veya kategori filtresini sıfırlayın.</p>
           <button type="button" class="btn btn-outline" id="resetFiltersBtn">Filtreleri Temizle</button>
         </div>
       </div>
@@ -239,7 +327,7 @@
     </section>
   </main>
 
-  <!-- OYUN EKRANI MODAL (Tam Ekran Destekli) -->
+  <!-- OYUN EKRANI MODAL (Tam Ekran + Tuş Kontrolleri + Favori Destekli) -->
   <div class="game-modal" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalGameTitle" hidden>
     <div class="game-modal-backdrop" id="modalBackdrop"></div>
     <div class="game-arena" id="gameArena">
@@ -251,6 +339,9 @@
             <h2 class="arena-title" id="modalGameTitle">Oyun Adı</h2>
             <span class="arena-category" id="modalGameCategory">Kategori</span>
           </div>
+          <button type="button" class="modal-fav-btn" id="modalFavBtn" title="Favorilere Ekle / Çıkar" aria-label="Favorilere Ekle">
+            ☆
+          </button>
         </div>
 
         <div class="arena-scoreboard">
@@ -268,7 +359,7 @@
           <button type="button" class="btn btn-sm btn-neon" id="modalRestartBtn" title="Oyunu Yeniden Başlat">
             ↻ Yeniden Başlat
           </button>
-          <button type="button" class="btn btn-sm btn-outline" id="modalFullscreenBtn" title="Tam Ekran">
+          <button type="button" class="btn btn-sm btn-outline" id="modalFullscreenBtn" title="Tam Ekran Moduna Geç">
             ⛶ Tam Ekran
           </button>
           <button type="button" class="btn btn-sm btn-danger" id="modalCloseBtn">
@@ -277,13 +368,14 @@
         </div>
       </div>
 
+      <!-- Görünür Oyun Tuş & Kontrol Bilgisi Şeridi -->
+      <div class="arena-controls-bar" id="modalControlsBar">
+        <span class="controls-badge">🎮 Oynanış Tuşları</span>
+        <span class="controls-text" id="modalControlsHint">Kontroller yükleniyor...</span>
+      </div>
+
       <!-- Aktif Oyunun Çizileceği Sahne -->
       <div class="arena-stage" id="gameStage"></div>
-
-      <!-- Alt İpucu Çubuğu -->
-      <div class="arena-footer">
-        <span id="modalControlsHint">Kontroller yükleniyor...</span>
-      </div>
     </div>
   </div>
 
@@ -303,12 +395,16 @@
     </div>
   </footer>
 
-  <!-- Bildirim Toast -->
-  <div class="toast" id="toast" role="status" aria-live="polite">E-posta adresi kopyalandı!</div>
+  <!-- Bildirim & Başarım Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Bildirim</div>
 
-  <!-- Modüler Oyun Sistemi (Hem GitHub/Cloudflare Pages hem yerel açılış uyumlu) -->
+  <!-- Modüler Ses, İlerleme ve Oyun Sistemi -->
+  <script defer src="js/audio.js"></script>
   <script defer src="js/storage.js"></script>
+  <script defer src="js/progression.js"></script>
   <script defer src="js/games/aim-trainer.js"></script>
+  <script defer src="js/games/reaction-test.js"></script>
+  <script defer src="js/games/cps-test.js"></script>
   <script defer src="js/games/snake.js"></script>
   <script defer src="js/games/endless-runner.js"></script>
   <script defer src="js/games/car-racing.js"></script>
