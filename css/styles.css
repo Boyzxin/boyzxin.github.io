@@ -1,0 +1,1175 @@
+:root {
+  --bg-dark: #05070e;
+  --bg-panel: rgba(13, 18, 32, 0.78);
+  --bg-panel-solid: #0d1220;
+  --bg-card: rgba(17, 24, 43, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-neon: rgba(0, 240, 255, 0.45);
+  --neon-cyan: #00f0ff;
+  --neon-purple: #a855f7;
+  --neon-pink: #f43f5e;
+  --neon-green: #10b981;
+  --neon-amber: #f59e0b;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --font-display: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.container {
+  width: min(1220px, 92%);
+  margin-inline: auto;
+}
+
+/* Siber Neon Arka Plan */
+.cyber-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.neon-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(130px);
+  opacity: 0.28;
+  animation: driftGlow 16s ease-in-out infinite alternate;
+}
+
+.glow-cyan {
+  width: 500px;
+  height: 500px;
+  background: var(--neon-cyan);
+  top: -160px;
+  left: -120px;
+}
+
+.glow-purple {
+  width: 520px;
+  height: 520px;
+  background: var(--neon-purple);
+  top: 25%;
+  right: -160px;
+  animation-delay: -5s;
+}
+
+.glow-pink {
+  width: 420px;
+  height: 420px;
+  background: var(--neon-pink);
+  bottom: -150px;
+  left: 28%;
+  animation-delay: -10s;
+}
+
+@keyframes driftGlow {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(35px, 40px) scale(1.08); }
+}
+
+.cyber-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168, 85, 247, 0.035) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 25%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 25%, transparent 85%);
+}
+
+/* ÜST NAVBAR */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(5, 7, 14, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 74px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.25));
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+}
+
+.brand-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.38rem;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.brand-accent {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+}
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+}
+
+.nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.nav-tab:hover {
+  color: var(--text-primary);
+}
+
+.nav-tab.active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(168, 85, 247, 0.28));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.45), 0 4px 18px rgba(0, 240, 255, 0.18);
+}
+
+.nav-badge {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 240, 255, 0.18);
+  color: var(--neon-cyan);
+}
+
+.mobile-menu-btn {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 9px;
+  cursor: pointer;
+}
+
+.mobile-menu-btn span {
+  width: 20px;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+}
+
+/* ANA İÇERİK & SEKMELER */
+.main-content {
+  min-height: calc(100vh - 155px);
+  padding: 40px 0 72px;
+}
+
+.tab-panel {
+  animation: fadeSlide 0.32s ease;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* BUTONLAR */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.94rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+}
+
+.btn-lg {
+  padding: 15px 28px;
+  font-size: 1rem;
+}
+
+.btn-sm {
+  padding: 8px 15px;
+  font-size: 0.83rem;
+}
+
+.btn-neon {
+  background: linear-gradient(135deg, #06b6d4, #6366f1, #a855f7);
+  color: #ffffff;
+  box-shadow: 0 8px 28px -4px rgba(0, 240, 255, 0.42);
+}
+
+.btn-neon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 34px -2px rgba(0, 240, 255, 0.6);
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+}
+
+.btn-outline:hover {
+  border-color: var(--neon-cyan);
+  background: rgba(0, 240, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.btn-danger {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+}
+
+.btn-danger:hover {
+  background: rgba(244, 63, 94, 0.26);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--neon-cyan);
+  padding: 8px 14px;
+}
+
+.btn-ghost:hover {
+  background: rgba(0, 240, 255, 0.08);
+}
+
+/* 1. ANA SAYFA HERO */
+.hero-card {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 36px;
+  align-items: center;
+  padding: 52px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(145deg, rgba(17, 24, 43, 0.85), rgba(9, 13, 26, 0.92));
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 56px;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  color: var(--neon-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  margin-bottom: 20px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 10px var(--neon-green);
+  animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+}
+
+.hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  background: linear-gradient(120deg, #ffffff 10%, #67e8f9 55%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1.06rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin-bottom: 30px;
+}
+
+.hero-subtitle strong {
+  color: var(--neon-cyan);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 1fr));
+  gap: 14px;
+}
+
+.stat-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-val {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+}
+
+.stat-lbl {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Sağ Arcade Orb Görseli */
+.hero-showcase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arcade-orb {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(0, 240, 255, 0.35);
+  animation: spinRing 20s linear infinite;
+}
+
+.orb-ring.ring-2 {
+  inset: 22px;
+  border-style: solid;
+  border-color: rgba(168, 85, 247, 0.4) transparent rgba(0, 240, 255, 0.4) transparent;
+  animation-direction: reverse;
+  animation-duration: 12s;
+}
+
+@keyframes spinRing {
+  to { transform: rotate(360deg); }
+}
+
+.orb-core {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(0, 240, 255, 0.24), rgba(13, 18, 32, 0.95));
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 45px rgba(0, 240, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.orb-brand {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+}
+
+.orb-brand span {
+  color: var(--neon-cyan);
+}
+
+.orb-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.16em;
+  margin-top: 4px;
+}
+
+/* Bölüm Başlıkları */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+  flex-wrap: wrap;
+}
+
+.section-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--neon-cyan);
+  margin-bottom: 6px;
+}
+
+.section-kicker span {
+  color: var(--neon-purple);
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-weight: 800;
+}
+
+.section-desc {
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+/* 2. OYUNLAR KONTROL ÇUBUĞU */
+.games-header {
+  margin-bottom: 26px;
+}
+
+.controls-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-chip:hover {
+  color: #fff;
+  border-color: rgba(0, 240, 255, 0.35);
+}
+
+.filter-chip.active {
+  background: linear-gradient(135deg, #06b6d4, #6366f1);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+}
+
+.search-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+  max-width: 360px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 16px 10px 42px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(5, 7, 14, 0.75);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
+}
+
+/* OYUN KARTLARI IZGARASI */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 22px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+}
+
+.game-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--border-neon);
+  box-shadow: 0 18px 40px -12px rgba(0, 240, 255, 0.25);
+}
+
+.game-card-banner {
+  height: 138px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.game-card-emoji {
+  font-size: 3.3rem;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+  transition: transform 0.3s ease;
+}
+
+.game-card:hover .game-card-emoji {
+  transform: scale(1.14) rotate(-3deg);
+}
+
+.game-card-cat {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(5, 7, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--neon-cyan);
+}
+
+.game-card-record {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #6ee7b7;
+}
+
+.game-card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.game-card-title {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.game-card-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.game-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.game-controls-tag {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.play-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 15px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.26));
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+  transition: all 0.2s ease;
+}
+
+.game-card:hover .play-pill {
+  background: linear-gradient(135deg, #06b6d4, #6366f1);
+  border-color: transparent;
+}
+
+/* Boş Arama Durumu */
+.empty-state {
+  text-align: center;
+  padding: 64px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px dashed var(--border-subtle);
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+.empty-state h3 {
+  font-family: var(--font-heading);
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+/* 3. İLETİŞİM KARTI */
+.contact-container {
+  display: flex;
+  justify-content: center;
+  padding: 28px 0;
+}
+
+.contact-card {
+  width: min(640px, 100%);
+  padding: 48px 40px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(155deg, rgba(17, 24, 43, 0.88), rgba(9, 13, 26, 0.94));
+  border: 1px solid rgba(0, 240, 255, 0.24);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+
+.contact-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(168, 85, 247, 0.15);
+  border: 1px solid rgba(168, 85, 247, 0.38);
+  color: #d8b4fe;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+
+.contact-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 3.5vw, 2.35rem);
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.contact-lead {
+  color: var(--text-secondary);
+  margin-bottom: 30px;
+}
+
+.email-display-card {
+  padding: 28px 24px;
+  border-radius: var(--radius-lg);
+  background: rgba(5, 7, 14, 0.72);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  margin-bottom: 28px;
+}
+
+.email-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 240, 255, 0.12);
+  color: var(--neon-cyan);
+}
+
+.email-address {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  font-weight: 700;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+  margin-bottom: 10px;
+  transition: opacity 0.2s ease;
+}
+
+.email-address:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+.email-note {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.contact-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* OYUN EKRANI MODAL & ARENA */
+.game-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.game-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 5, 10, 0.88);
+  backdrop-filter: blur(14px);
+}
+
+.game-arena {
+  position: relative;
+  z-index: 1;
+  width: min(980px, 100%);
+  max-height: 95vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  background: var(--bg-panel-solid);
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 240, 255, 0.12);
+  overflow: hidden;
+}
+
+.game-arena:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+}
+
+.arena-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.arena-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arena-emoji {
+  font-size: 1.85rem;
+}
+
+.arena-title {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.arena-category {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--neon-cyan);
+}
+
+.arena-scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.score-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 7, 14, 0.8);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+  min-width: 92px;
+}
+
+.score-pill.high-score {
+  border-color: rgba(16, 185, 129, 0.38);
+}
+
+.score-lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.score-num {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+}
+
+.score-pill.high-score .score-num {
+  color: var(--neon-green);
+}
+
+.arena-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arena-stage {
+  flex: 1;
+  min-height: 440px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #0e1629 0%, #060913 100%);
+  overflow-y: auto;
+  position: relative;
+  user-select: none;
+}
+
+.arena-stage canvas {
+  max-width: 100%;
+  max-height: 62vh;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 240, 255, 0.22);
+  background: #070b16;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+}
+
+.arena-footer {
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.025);
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+}
+
+/* Mobil Dokunmatik Oyun Tuşları */
+.touch-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.touch-btn {
+  min-width: 54px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(0, 240, 255, 0.1);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.touch-btn:active {
+  background: rgba(0, 240, 255, 0.32);
+  transform: scale(0.95);
+}
+
+/* Oyun İçi Durum / Overlay Kartları (2048, Hafıza, XOX, Refleks) */
+.dom-game-wrap {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.game-status-banner {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* FOOTER */
+.footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: 26px 0;
+  background: rgba(5, 7, 14, 0.75);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 18px;
+}
+
+.footer-link {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.footer-link:hover {
+  color: var(--neon-cyan);
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 300;
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  color: #03221c;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  transform: translateY(80px);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.28s ease;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* RESPONSIVE TASARIM */
+@media (max-width: 920px) {
+  .hero-card {
+    grid-template-columns: 1fr;
+    padding: 34px 26px;
+  }
+
+  .hero-showcase {
+    display: none;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .nav-tabs {
+    position: absolute;
+    top: 74px;
+    left: 4%;
+    right: 4%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    background: rgba(8, 12, 24, 0.97);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    display: none;
+  }
+
+  .nav-tabs.open {
+    display: flex;
+  }
+
+  .nav-tab {
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .search-wrapper {
+    max-width: 100%;
+  }
+
+  .arena-topbar {
+    padding: 12px;
+    justify-content: center;
+  }
+
+  .arena-stage {
+    min-height: 360px;
+    padding: 10px;
+  }
+
+  .contact-card {
+    padding: 32px 20px;
+  }
+}
