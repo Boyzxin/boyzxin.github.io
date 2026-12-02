@@ -29,6 +29,8 @@
     // Ses ve Tema Kontrolleri
     const musicToggleBtn = document.getElementById("musicToggleBtn");
     const musicBtnIcon = document.getElementById("musicBtnIcon");
+    const musicTrackSelect = document.getElementById("musicTrackSelect");
+    const nextTrackBtn = document.getElementById("nextTrackBtn");
     const sfxToggleBtn = document.getElementById("sfxToggleBtn");
     const sfxBtnIcon = document.getElementById("sfxBtnIcon");
     const volumeSlider = document.getElementById("volumeSlider");
@@ -116,6 +118,9 @@
       if (musicBtnIcon) {
         musicBtnIcon.textContent = state.musicEnabled ? "🎵" : "🔇";
       }
+      if (musicTrackSelect && state.trackId) {
+        musicTrackSelect.value = state.trackId;
+      }
       if (sfxToggleBtn) {
         sfxToggleBtn.classList.toggle("active", state.sfxEnabled);
         sfxToggleBtn.setAttribute("aria-pressed", String(state.sfxEnabled));
@@ -135,7 +140,21 @@
       if (musicToggleBtn) {
         musicToggleBtn.addEventListener("click", () => {
           const on = AudioEngine.toggleMusic();
-          showToast(on ? "🎵 Synthwave arka plan müziği açıldı" : "🔇 Arka plan müziği kapatıldı");
+          showToast(on ? `🎵 Çalıyor: ${AudioEngine.getState().trackName}` : "🔇 Arka plan müziği kapatıldı");
+        });
+      }
+
+      if (musicTrackSelect) {
+        musicTrackSelect.addEventListener("change", (e) => {
+          const track = AudioEngine.setTrack(e.target.value);
+          showToast(`🎵 Müzik Değiştirildi: ${track.name}`);
+        });
+      }
+
+      if (nextTrackBtn) {
+        nextTrackBtn.addEventListener("click", () => {
+          const track = AudioEngine.nextTrack();
+          showToast(`⏭ Sonraki İstasyon: ${track.name}`);
         });
       }
 

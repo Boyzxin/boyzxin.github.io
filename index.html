@@ -62,6 +62,18 @@
             <span class="util-label">Müzik</span>
           </button>
 
+          <select id="musicTrackSelect" class="track-select" aria-label="Müzik İstasyonu Seçin" title="Müzik Türünü Değiştir">
+            <option value="lofi">🌧️ Lo-Fi Piyano</option>
+            <option value="outrun">🌆 80s Gece Sürüşü</option>
+            <option value="ambient">🌌 Uzay Ambient</option>
+            <option value="cyber">⚡ Siber Elektro</option>
+            <option value="retro">👾 Retro Atari</option>
+          </select>
+
+          <button type="button" class="util-btn" id="nextTrackBtn" title="Sonraki Müziğe Geç" aria-label="Sonraki Müzik">
+            ⏭
+          </button>
+
           <div class="volume-wrap" title="Ses Seviyesi">
             <input
               type="range"
@@ -76,7 +88,7 @@
 
           <button type="button" class="util-btn active" id="sfxToggleBtn" title="Oyun İçi Ses Efektlerini Aç/Kapat" aria-pressed="true">
             <span id="sfxBtnIcon">🔊</span>
-            <span class="util-label">Ses Efektleri</span>
+            <span class="util-label">Efekt</span>
           </button>
         </div>
 

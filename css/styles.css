@@ -311,10 +311,32 @@ input {
 }
 
 .volume-slider {
-  width: 72px;
+  width: 66px;
   height: 5px;
   accent-color: var(--accent-main);
   cursor: pointer;
+}
+
+.track-select {
+  background: rgba(5, 7, 14, 0.85);
+  color: var(--text-primary);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  border-radius: var(--radius-pill);
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  max-width: 148px;
+}
+
+.track-select:focus {
+  border-color: var(--accent-main);
+}
+
+.track-select option {
+  background: #0d1220;
+  color: #f8fafc;
 }
 
 /* Tema Seçici */
