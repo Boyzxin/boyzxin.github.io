@@ -615,6 +615,8 @@
         if (gameArena.classList.contains("is-maximized")) {
           gameArena.classList.remove("is-maximized");
           modalFullscreenBtn.textContent = "⛶ Tam Ekran";
+        } else if (activeGame && activeGame.preventEscClose) {
+          return;
         } else {
           closeGameModal(false);
         }
