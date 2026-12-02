@@ -152,28 +152,28 @@
       }
     }
 
-    // ==================== 2. KÖYLÜ NPC, KOYUN, İNEK VE ZOMBİ 3D MODELLERİ ====================
+    // ==================== 2. KÖYLÜ NPC, DEMİR GOLEM, KOYUN, İNEK VE ZOMBİ 3D MODELLERİ ====================
     function makeNameTagSprite(text, accentColor = "#4ade80") {
       const c = document.createElement("canvas");
-      c.width = 256;
+      c.width = 304;
       c.height = 56;
       const g = c.getContext("2d");
-      g.fillStyle = "rgba(10, 15, 28, 0.82)";
+      g.fillStyle = "rgba(10, 15, 28, 0.84)";
       g.beginPath();
-      g.roundRect(8, 8, 240, 40, 10);
+      g.roundRect(8, 8, 288, 40, 10);
       g.fill();
       g.strokeStyle = accentColor;
       g.lineWidth = 2;
       g.stroke();
       g.fillStyle = "#ffffff";
-      g.font = "bold 18px Inter, sans-serif";
+      g.font = "bold 17px Inter, sans-serif";
       g.textAlign = "center";
       g.textBaseline = "middle";
-      g.fillText(text, 128, 28);
+      g.fillText(text, 152, 28);
 
       const tex = new THREE.CanvasTexture(c);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-      sp.scale.set(1.9, 0.42, 1);
+      sp.scale.set(2.2, 0.42, 1);
       return { sprite: sp, tex };
     }
 
@@ -262,6 +262,117 @@
 
       root.add(head, nose, brow, eyeL, eyeR, robe, apron, foldedArms, legL, legR, tag.sprite);
       return { root, mats, legL, legR, tagTex: tag.tex };
+    }
+
+    // 3D Demir Golem Modeli (Geniş omuzlu demir gövde, sarmaşıklar, uzun ağır kollar, kızıl gözler ve gelincik çiçeği!)
+    function buildIronGolemMesh(labelText = "🛡️ Demir Golem (Koruyucu)") {
+      const root = new THREE.Group();
+      const mats = [];
+      const mkMat = (hex) => {
+        const m = new THREE.MeshLambertMaterial({ color: hex });
+        m.userData.baseHex = hex;
+        mats.push(m);
+        return m;
+      };
+
+      const ironMain = mkMat(0xe4e4e7);
+      const ironShade = mkMat(0xd4d4d8);
+      const ironDark = mkMat(0xa1a1aa);
+      const vineDark = mkMat(0x4d7c0f);
+      const vineLight = mkMat(0x65a30d);
+      const eyeMat = mkMat(0xdc2626);
+      const browMat = mkMat(0x52525b);
+      const poppyPetalMat = mkMat(0xef4444);
+
+      // Kalın Demir Bacaklar
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.78, 0.28), ironShade);
+      legL.position.set(-0.2, 0.39, 0);
+      const legVine = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.3), vineDark);
+      legVine.position.set(0, 0.1, 0);
+      legL.add(legVine);
+
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.78, 0.28), ironShade);
+      legR.position.set(0.2, 0.39, 0);
+
+      // Bel ve Geniş Demir Göğüs
+      const waist = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.3, 0.34), ironDark);
+      waist.position.set(0, 0.92, 0);
+
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.76, 0.54), ironMain);
+      chest.position.set(0, 1.44, 0);
+
+      // Göğüs üzerindeki karakteristik yeşil sarmaşıklar
+      const vine1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.48, 0.57), vineDark);
+      vine1.position.set(-0.28, 1.48, 0);
+      const vine2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.58), vineLight);
+      vine2.position.set(-0.1, 1.32, 0);
+      const vine3 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.57), vineLight);
+      vine3.position.set(-0.34, 1.76, 0);
+
+      // Uzun Dikdörtgen Golem Başı + İri Demir Burun + Kızıl Koruyucu Gözler
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.46), ironMain);
+      head.position.set(0, 2.1, 0.08);
+
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.14), ironDark);
+      nose.position.set(0, 1.98, 0.34);
+
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.06, 0.06), browMat);
+      brow.position.set(0, 2.19, 0.31);
+
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.06), eyeMat);
+      eyeL.position.set(-0.11, 2.12, 0.31);
+      const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.06), eyeMat);
+      eyeR.position.set(0.11, 2.12, 0.31);
+
+      // Omuzdan Sallanan Uzun Ağır Demir Kollar (Zombileri havaya fırlatır!)
+      const armLPivot = new THREE.Group();
+      armLPivot.position.set(-0.67, 1.74, 0);
+      const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.32, 0.26), ironShade);
+      armLMesh.position.set(0, -0.58, 0);
+      const armLVine = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.28), vineDark);
+      armLVine.position.set(0, -0.18, 0);
+      armLPivot.add(armLMesh, armLVine);
+
+      const armRPivot = new THREE.Group();
+      armRPivot.position.set(0.67, 1.74, 0);
+      const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.32, 0.26), ironShade);
+      armRMesh.position.set(0, -0.58, 0);
+
+      // Köylülere barışçıl devriyede uzattığı kırmızı Gelincik çiçeği!
+      const flowerGroup = new THREE.Group();
+      flowerGroup.position.set(0, -1.16, 0.2);
+      const stem = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.05), vineLight);
+      const petal = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), poppyPetalMat);
+      petal.position.set(0, 0.14, 0);
+      flowerGroup.add(stem, petal);
+      flowerGroup.visible = false;
+      armRPivot.add(armRMesh, flowerGroup);
+
+      const heartInfo = buildHeartIndicator();
+      heartInfo.hGroup.position.set(0, 2.95, 0.15);
+      mats.push(heartInfo.mat);
+      heartInfo.mat.userData.baseHex = 0xef4444;
+
+      const tag = makeNameTagSprite(labelText, "#38bdf8");
+      tag.sprite.position.set(0, 2.66, 0);
+
+      root.add(
+        legL, legR, waist, chest, vine1, vine2, vine3,
+        head, nose, brow, eyeL, eyeR,
+        armLPivot, armRPivot, heartInfo.hGroup, tag.sprite
+      );
+
+      return {
+        root,
+        mats,
+        legL,
+        legR,
+        armLPivot,
+        armRPivot,
+        flowerGroup,
+        heartGroup: heartInfo.hGroup,
+        tagTex: tag.tex
+      };
     }
 
     function buildZombieMesh() {
@@ -393,6 +504,48 @@
       });
     }
 
+    function spawnIronGolem({
+      x,
+      y,
+      z,
+      homeX = x,
+      homeZ = z,
+      homeRadius = 15.0,
+      title = "🛡️ Demir Golem (Koruyucu)"
+    }) {
+      const model = buildIronGolemMesh(title);
+      model.root.position.set(x, y, z);
+      group.add(model.root);
+
+      mobs.push({
+        type: "golem",
+        title,
+        x, y, z,
+        homeX,
+        homeZ,
+        homeRadius,
+        vx: 0, vy: 0, vz: 0,
+        knockVx: 0, knockVz: 0,
+        yaw: 0,
+        onGround: true,
+        hp: 100,
+        maxHp: 100,
+        speed: 1.45,
+        wanderTimer: 2.0 + Math.random() * 2.5,
+        moving: false,
+        attackCd: 0,
+        attackAnim: 0,
+        offeringFlower: false,
+        kills: 0,
+        loveTimer: 0,
+        hitFlash: 0,
+        walkPhase: 0,
+        radius: 0.36,
+        height: 2.45,
+        model
+      });
+    }
+
     function spawnAnimal({ kind = "sheep", x, y, z, isBaby = false, penBounds = null }) {
       const model = buildAnimalMesh(kind, isBaby);
       model.root.position.set(x, y, z);
@@ -424,14 +577,14 @@
     }
 
     function spawnZombieNear(player, diffCfg) {
-      for (let tries = 0; tries < 10; tries++) {
+      for (let tries = 0; tries < 14; tries++) {
         const ang = Math.random() * Math.PI * 2;
-        const dist = 13 + Math.random() * 11;
+        const dist = 10.5 + Math.random() * 9.5;
         const sx = player.x + Math.cos(ang) * dist;
         const sz = player.z + Math.sin(ang) * dist;
         const sy = findSurfaceY(sx, sz);
         if (sy < 0) continue;
-        if (nearTorch(sx, sy, sz, 8.0)) continue;
+        if (nearTorch(sx, sy, sz, 6.4)) continue;
 
         const model = buildZombieMesh();
         model.root.position.set(sx, sy, sz);
@@ -486,13 +639,14 @@
       mobs.splice(idx, 1);
     }
 
-    // ==================== 3. SAĞ TIK ETKİLEŞİMİ: KÖYLÜ TİCARETİ VE HAYVAN BESLEME ====================
-    function raycastEntity(camPos, lookDir, maxDist = 4.3) {
+    // ==================== 3. SAĞ TIK ETKİLEŞİMİ: KÖYLÜ TİCARETİ, GOLEM ONARIMI VE HAYVAN BESLEME ====================
+    function raycastEntity(camPos, lookDir, maxDist = 4.5) {
       let bestIdx = -1;
       let bestDist = maxDist;
 
       for (let i = 0; i < mobs.length; i++) {
         const m = mobs[i];
+        if (m.dead) continue;
         const centerY = m.y + m.height * 0.55;
         const vx = m.x - camPos.x;
         const vy = centerY - camPos.y;
@@ -503,7 +657,7 @@
         const proj = vx * lookDir.x + vy * lookDir.y + vz * lookDir.z;
         if (proj <= 0) continue;
         const perpSq = dist * dist - proj * proj;
-        const hitR = m.type === "villager" ? 0.62 : 0.65;
+        const hitR = m.type === "golem" ? 0.88 : m.type === "villager" ? 0.62 : 0.65;
         if (perpSq <= hitR * hitR) {
           bestDist = dist;
           bestIdx = i;
@@ -513,7 +667,7 @@
     }
 
     function tryPlayerInteractEntity(camPos, lookDir, heldItemId) {
-      const idx = raycastEntity(camPos, lookDir, 4.4);
+      const idx = raycastEntity(camPos, lookDir, 4.6);
       if (idx === -1) return null;
       const m = mobs[idx];
 
@@ -523,7 +677,30 @@
         return { action: "trade", profession: m.profession, title: m.title };
       }
 
-      // 2. Koyun veya İneği Buğday (veya Yaprak) ile Besleme!
+      // 2. Demir Golem ile Etkileşim (Demir Külçesi ile +25 Can Onarma veya Nöbet Durumu)
+      if (m.type === "golem") {
+        if (heldItemId === ITEM.IRON_INGOT && m.hp < m.maxHp) {
+          m.hp = Math.min(m.maxHp, m.hp + 25);
+          m.loveTimer = 2.6;
+          if (m.model.heartGroup) m.model.heartGroup.visible = true;
+          playMcSound("golem_repair");
+          return {
+            action: "golem_repaired",
+            hp: Math.round(m.hp),
+            maxHp: m.maxHp,
+            kills: m.kills || 0
+          };
+        }
+        playMcSound("golem_repair");
+        return {
+          action: "golem_status",
+          hp: Math.round(m.hp),
+          maxHp: m.maxHp,
+          kills: m.kills || 0
+        };
+      }
+
+      // 3. Koyun veya İneği Buğday (veya Yaprak) ile Besleme!
       if ((m.type === "sheep" || m.type === "cow") && (heldItemId === ITEM.WHEAT || heldItemId === ITEM.LEAVES)) {
         playMcSound("feed");
         m.hp = m.maxHp;
@@ -585,12 +762,17 @@
 
     function damageMobAt(idx, amount, pushDirX, pushDirZ) {
       const m = mobs[idx];
-      if (!m) return;
+      if (!m || m.dead) return;
 
-      // Köylüye yanlışlıkla tek vuruşta zarar vermemek için hafif tepki
+      // Köylüye veya Köy Koruyucusu Demir Golem'e yanlışlıkla zarar vermeyi engelle
       if (m.type === "villager") {
         playMcSound("villager");
         m.hitFlash = 0.18;
+        return;
+      }
+      if (m.type === "golem") {
+        playMcSound("golem_repair");
+        m.hitFlash = 0.14;
         return;
       }
 
@@ -659,14 +841,15 @@
         }
       }
 
-      const zombieCount = mobs.filter((m) => m.type === "zombie").length;
+      const zombieCount = mobs.filter((m) => m.type === "zombie" && !m.dead).length;
       const wildAnimals = mobs.filter((m) => (m.type === "sheep" || m.type === "cow") && !m.penBounds).length;
 
       if (isNight && !diffCfg.creative && zombieCount < (diffCfg.maxZombies || 5)) {
+        if (zombieCount === 0 && zombieSpawnCd > 1.2) zombieSpawnCd = 1.2;
         zombieSpawnCd -= dt;
         if (zombieSpawnCd <= 0) {
           spawnZombieNear(player, diffCfg);
-          zombieSpawnCd = 4.5 + Math.random() * 3.5;
+          zombieSpawnCd = 3.2 + Math.random() * 2.8;
         }
       }
 
@@ -680,7 +863,8 @@
 
       for (let i = mobs.length - 1; i >= 0; i--) {
         const m = mobs[i];
-        const isPersistentVillageEntity = m.type === "villager" || Boolean(m.penBounds);
+        if (!m || m.dead) continue;
+        const isPersistentVillageEntity = m.type === "villager" || m.type === "golem" || Boolean(m.penBounds);
 
         if (m.y < -5 || (!isPersistentVillageEntity && Math.hypot(m.x - player.x, m.z - player.z) > 52)) {
           removeMobAt(i);
@@ -700,7 +884,7 @@
           mat.color.setHex(flashRed ? 0xef4444 : mat.userData.baseHex);
         });
 
-        // Hayvan Besleme Kalp Gösterimi
+        // Hayvan Besleme / Golem Onarım Kalp Gösterimi
         if (m.loveTimer > 0) {
           m.loveTimer -= dt;
           if (m.model.heartGroup) {
@@ -730,14 +914,35 @@
                   x: m.x, y: m.y + 0.5, z: m.z,
                   itemId: ITEM.ROTTEN_FLESH, count: 1, pickupDelay: 0.2
                 });
-                removeMobAt(i);
+                m.dead = true;
+                m.model.root.visible = false;
                 continue;
               }
             }
           }
 
-          const dx = player.x - m.x;
-          const dz = player.z - m.z;
+          // Zombi hem oyuncuyu hem de yakındaki Köylüleri hedef alır!
+          let targetX = player.x;
+          let targetY = player.y;
+          let targetZ = player.z;
+          let targetDist = Math.hypot(player.x - m.x, player.z - m.z);
+          let targetVillager = null;
+
+          for (let k = 0; k < mobs.length; k++) {
+            const other = mobs[k];
+            if (!other || other.dead || other.type !== "villager") continue;
+            const vd = Math.hypot(other.x - m.x, other.z - m.z);
+            if (vd < 16.0 && vd < targetDist) {
+              targetDist = vd;
+              targetX = other.x;
+              targetY = other.y;
+              targetZ = other.z;
+              targetVillager = other;
+            }
+          }
+
+          const dx = targetX - m.x;
+          const dz = targetZ - m.z;
           const distH = Math.hypot(dx, dz);
           m.yaw = Math.atan2(dx, dz);
 
@@ -747,39 +952,201 @@
           }
 
           if (m.attackCd > 0) m.attackCd -= dt;
-          if (distH < 1.25 && Math.abs(player.y - m.y) < 1.65 && m.attackCd <= 0) {
-            m.attackCd = 1.0;
+          if (distH < 1.25 && Math.abs(targetY - m.y) < 1.7 && m.attackCd <= 0) {
+            m.attackCd = 1.05;
             const kx = distH > 0.01 ? dx / distH : 0;
             const kz = distH > 0.01 ? dz / distH : 1;
-            onDamagePlayer(m.damage, kx, kz);
+            if (targetVillager) {
+              targetVillager.hp = Math.max(8, targetVillager.hp - 2.0);
+              targetVillager.hitFlash = 0.26;
+              targetVillager.knockVx = kx * 4.8;
+              targetVillager.knockVz = kz * 4.8;
+              playMcSound("villager");
+              // Yakında Golem varsa zombi de Golem'in menziline çekilmiş olur; Golem hemen yetişir!
+            } else {
+              onDamagePlayer(m.damage, kx, kz);
+            }
           }
 
-        } else if (m.type === "villager") {
-          // Köylü: Oyuncu yakınsa oyuncuya dönüp selamlar, uzaksa köy meydanında gezinir
-          const pdx = player.x - m.x;
-          const pdz = player.z - m.z;
-          const pDist = Math.hypot(pdx, pdz);
+        } else if (m.type === "golem") {
+          // DEMİR GOLEM: Köylüleri ve Köyü Zombilere Karşı Korur!
+          if (m.attackCd > 0) m.attackCd -= dt;
+          if (m.attackAnim > 0) m.attackAnim = Math.max(0, m.attackAnim - dt * 2.8);
 
-          if (pDist < 3.6) {
-            m.yaw = Math.atan2(pdx, pdz);
-            m.moving = false;
+          // Köy ve köylülerin etrafındaki en yakın / en tehlikeli zombiyi bul (32 blok menzil!)
+          let bestZombie = null;
+          let bestScore = Infinity;
+          for (let k = 0; k < mobs.length; k++) {
+            const zMob = mobs[k];
+            if (!zMob || zMob.dead || zMob.type !== "zombie") continue;
+            const distToGolem = Math.hypot(zMob.x - m.x, zMob.z - m.z);
+            const distToHome = Math.hypot(zMob.x - m.homeX, zMob.z - m.homeZ);
+            if (distToGolem > 32 && distToHome > 28) continue;
+
+            // Köylüye yakın olan zombilere ekstra öncelik ver!
+            let minVillagerDist = 99;
+            for (let v = 0; v < mobs.length; v++) {
+              const vil = mobs[v];
+              if (vil && !vil.dead && vil.type === "villager") {
+                const vd = Math.hypot(vil.x - zMob.x, vil.z - zMob.z);
+                if (vd < minVillagerDist) minVillagerDist = vd;
+              }
+            }
+            const threatScore = distToGolem * 0.7 + Math.min(18, minVillagerDist) * 0.5;
+            if (threatScore < bestScore) {
+              bestScore = threatScore;
+              bestZombie = zMob;
+            }
+          }
+
+          if (bestZombie) {
+            m.offeringFlower = false;
+            if (m.model.flowerGroup) m.model.flowerGroup.visible = false;
+
+            const zdx = bestZombie.x - m.x;
+            const zdz = bestZombie.z - m.z;
+            const zDist = Math.hypot(zdx, zdz);
+            m.yaw = Math.atan2(zdx, zdz);
+            activeSpeed = 3.55;
+
+            if (zDist > 1.35) {
+              moveDirX = zdx / Math.max(0.05, zDist);
+              moveDirZ = zdz / Math.max(0.05, zDist);
+            }
+
+            // İkonik Demir Golem İki Kolla Zombiyi Havaya Fırlatma Saldırısı!
+            if (zDist < 2.4 && Math.abs(bestZombie.y - m.y) < 2.5 && m.attackCd <= 0) {
+              m.attackCd = 0.88;
+              m.attackAnim = 1.0;
+              const pushX = zDist > 0.02 ? zdx / zDist : Math.sin(m.yaw);
+              const pushZ = zDist > 0.02 ? zdz / zDist : Math.cos(m.yaw);
+
+              bestZombie.hp -= 10;
+              bestZombie.hitFlash = 0.34;
+              bestZombie.knockVx = pushX * 9.6;
+              bestZombie.knockVz = pushZ * 9.6;
+              bestZombie.vy = 10.2; // Zombiyi gökyüzüne fırlat!
+              bestZombie.onGround = false;
+
+              // Hafif karşılık aşınması (Demir Külçesi ile onarılabilmesi için)
+              m.hp = Math.max(25, m.hp - 2);
+              playMcSound("golem_attack");
+              spawnBurstParticles(bestZombie.x - 0.5, bestZombie.y + 0.8, bestZombie.z - 0.5, ITEM.IRON_BLOCK);
+
+              if (bestZombie.hp <= 0) {
+                m.kills = (m.kills || 0) + 1;
+                spawnDroppedItem({
+                  x: bestZombie.x, y: bestZombie.y + 0.7, z: bestZombie.z,
+                  itemId: ITEM.ROTTEN_FLESH,
+                  count: 1 + (Math.random() < 0.5 ? 1 : 0),
+                  vx: (Math.random() - 0.5) * 2.2, vy: 3.4, vz: (Math.random() - 0.5) * 2.2,
+                  pickupDelay: 0.2
+                });
+                if (Math.random() < 0.35) {
+                  spawnDroppedItem({
+                    x: bestZombie.x + 0.2, y: bestZombie.y + 0.7, z: bestZombie.z,
+                    itemId: ITEM.IRON_INGOT, count: 1,
+                    vx: 1.2, vy: 3.6, vz: -0.8, pickupDelay: 0.2
+                  });
+                }
+                bestZombie.dead = true;
+                bestZombie.model.root.visible = false;
+                onMobKilled("golem_kill", 25, 15);
+              }
+            }
           } else {
+            // Barışçıl Köy Devriyesi + Köylülere Kırmızı Gelincik Uzatma Jestleri
+            let nearVillager = null;
+            let nearVDist = 3.2;
+            for (let k = 0; k < mobs.length; k++) {
+              const vil = mobs[k];
+              if (!vil || vil.dead || vil.type !== "villager") continue;
+              const vd = Math.hypot(vil.x - m.x, vil.z - m.z);
+              if (vd < nearVDist) {
+                nearVDist = vd;
+                nearVillager = vil;
+              }
+            }
+
             const hdx = m.homeX - m.x;
             const hdz = m.homeZ - m.z;
             const homeDist = Math.hypot(hdx, hdz);
 
             m.wanderTimer -= dt;
             if (homeDist > m.homeRadius) {
+              m.offeringFlower = false;
               m.yaw = Math.atan2(hdx, hdz);
               m.moving = true;
+            } else if (nearVillager && !m.moving) {
+              m.yaw = Math.atan2(nearVillager.x - m.x, nearVillager.z - m.z);
+              m.offeringFlower = true;
             } else if (m.wanderTimer <= 0) {
-              m.wanderTimer = 2.0 + Math.random() * 3.5;
-              m.moving = Math.random() < 0.55;
+              m.wanderTimer = 2.2 + Math.random() * 3.2;
+              m.moving = Math.random() < 0.62;
+              m.offeringFlower = !m.moving && Boolean(nearVillager);
               if (m.moving) m.yaw = Math.random() * Math.PI * 2;
             }
+
+            if (m.model.flowerGroup) {
+              m.model.flowerGroup.visible = Boolean(m.offeringFlower && !m.moving);
+            }
+
             if (m.moving) {
               moveDirX = Math.sin(m.yaw);
               moveDirZ = Math.cos(m.yaw);
+            }
+          }
+
+        } else if (m.type === "villager") {
+          // Köylü: Yakında Zombi varsa Demir Golem'e / güvenli yöne doğru kaçar!
+          let nearestZombie = null;
+          let zMin = 8.5;
+          for (let k = 0; k < mobs.length; k++) {
+            const zMob = mobs[k];
+            if (!zMob || zMob.dead || zMob.type !== "zombie") continue;
+            const zd = Math.hypot(zMob.x - m.x, zMob.z - m.z);
+            if (zd < zMin) {
+              zMin = zd;
+              nearestZombie = zMob;
+            }
+          }
+
+          if (nearestZombie) {
+            const awayX = m.x - nearestZombie.x;
+            const awayZ = m.z - nearestZombie.z;
+            const awayLen = Math.hypot(awayX, awayZ) || 1;
+            m.yaw = Math.atan2(awayX, awayZ);
+            moveDirX = awayX / awayLen;
+            moveDirZ = awayZ / awayLen;
+            activeSpeed = 2.25;
+            m.moving = true;
+          } else {
+            // Oyuncu yakınsa oyuncuya dönüp selamlar, uzaksa köy meydanında gezinir
+            const pdx = player.x - m.x;
+            const pdz = player.z - m.z;
+            const pDist = Math.hypot(pdx, pdz);
+
+            if (pDist < 3.6) {
+              m.yaw = Math.atan2(pdx, pdz);
+              m.moving = false;
+            } else {
+              const hdx = m.homeX - m.x;
+              const hdz = m.homeZ - m.z;
+              const homeDist = Math.hypot(hdx, hdz);
+
+              m.wanderTimer -= dt;
+              if (homeDist > m.homeRadius) {
+                m.yaw = Math.atan2(hdx, hdz);
+                m.moving = true;
+              } else if (m.wanderTimer <= 0) {
+                m.wanderTimer = 2.0 + Math.random() * 3.5;
+                m.moving = Math.random() < 0.55;
+                if (m.moving) m.yaw = Math.random() * Math.PI * 2;
+              }
+              if (m.moving) {
+                moveDirX = Math.sin(m.yaw);
+                moveDirZ = Math.cos(m.yaw);
+              }
             }
           }
 
@@ -852,7 +1219,7 @@
             m.vy = 7.9;
             m.onGround = false;
           } else if (m.type !== "zombie") {
-            m.yaw += Math.PI * 0.7;
+            m.yaw += Math.PI * 0.65;
           }
         }
 
@@ -867,11 +1234,25 @@
         }
 
         const movingNow = Math.hypot(totalVx, totalVz) > 0.22;
-        if (movingNow) m.walkPhase += dt * 8.2;
+        if (movingNow) m.walkPhase += dt * (m.type === "golem" ? 6.4 : 8.2);
         else m.walkPhase *= 0.85;
 
         const swing = Math.sin(m.walkPhase) * 0.52;
-        if (m.type === "zombie" || m.type === "villager") {
+        if (m.type === "golem") {
+          m.model.legL.rotation.x = swing * 0.78;
+          m.model.legR.rotation.x = -swing * 0.78;
+          if (m.attackAnim > 0) {
+            const lift = Math.sin(m.attackAnim * Math.PI) * 2.15;
+            m.model.armLPivot.rotation.x = -lift;
+            m.model.armRPivot.rotation.x = -lift;
+          } else if (m.offeringFlower && !movingNow) {
+            m.model.armLPivot.rotation.x = 0;
+            m.model.armRPivot.rotation.x = -0.82;
+          } else {
+            m.model.armLPivot.rotation.x = -swing * 0.85;
+            m.model.armRPivot.rotation.x = swing * 0.85;
+          }
+        } else if (m.type === "zombie" || m.type === "villager") {
           m.model.legL.rotation.x = swing;
           m.model.legR.rotation.x = -swing;
         } else {
@@ -883,6 +1264,11 @@
 
         m.model.root.position.set(m.x, m.y, m.z);
         m.model.root.rotation.y = m.yaw;
+      }
+
+      // Ölen zombileri güvenle temizle
+      for (let k = mobs.length - 1; k >= 0; k--) {
+        if (mobs[k].dead) removeMobAt(k);
       }
     }
 
@@ -901,6 +1287,26 @@
       spawnVillager({
         x: centerX + 0.5, y: baseY + 1.02, z: centerZ + 3.2,
         profession: "merchant", title: "💎 Tüccar Bilge (Sağ Tık)"
+      });
+
+      // Köylüleri Koruyan 2 Dev 3D Demir Golem!
+      spawnIronGolem({
+        x: centerX - 1.4,
+        y: baseY + 1.02,
+        z: centerZ + 5.0,
+        homeX: centerX,
+        homeZ: centerZ + 2.0,
+        homeRadius: 15.0,
+        title: "🛡️ Demir Golem (Koruyucu)"
+      });
+      spawnIronGolem({
+        x: centerX + 1.6,
+        y: baseY + 1.02,
+        z: centerZ - 4.5,
+        homeX: centerX,
+        homeZ: centerZ - 2.0,
+        homeRadius: 15.0,
+        title: "🛡️ Demir Golem (Koruyucu)"
       });
 
       if (penBounds) {
@@ -926,6 +1332,7 @@
 
     return {
       spawnDroppedItem,
+      spawnIronGolem,
       tryPlayerInteractEntity,
       tryPlayerMeleeAttack,
       populateVillageEntities,

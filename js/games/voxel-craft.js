@@ -1271,6 +1271,10 @@
         score += pts;
         onScore(score);
         if (window.BoyzxinProgression) window.BoyzxinProgression.addXP(xpGain);
+        if (mobType === "golem_kill") {
+          showNote("🛡️ Demir Golem köyü korudu, bir zombiyi yok etti!");
+          return;
+        }
         showNote(mobType === "zombie" ? `⚔️ Zombi avlandı! +${pts} Skor & +${xpGain} XP` : `🐑 Yün ve Çiğ Et düştü!`);
       },
       spawnBurstParticles: spawnBreakParticles
@@ -2128,6 +2132,25 @@
         if (entityAct.action === "trade") {
           activeVillagerInfo = entityAct;
           openModalMode("trade");
+          return;
+        }
+        if (entityAct.action === "golem_repaired") {
+          triggerSwing();
+          if (!DIFFICULTIES[difficultyId].creative && curSlot) {
+            curSlot.count--;
+            if (curSlot.count <= 0) invSlots[selectedHotbar] = null;
+          }
+          score += 20;
+          onScore(score);
+          if (window.BoyzxinProgression) window.BoyzxinProgression.addXP(12);
+          renderHotbarUI();
+          refreshViewmodelMesh();
+          showNote(`🛡️ Demir Golem onarıldı! Can: ${entityAct.hp}/${entityAct.maxHp} (+20 Skor)`);
+          return;
+        }
+        if (entityAct.action === "golem_status") {
+          triggerSwing();
+          showNote(`🛡️ Demir Golem • Can: ${entityAct.hp}/${entityAct.maxHp} • Avlanan Zombi: ${entityAct.kills} (Onarmak için elinize 🔩 Demir Külçesi alın)`);
           return;
         }
         if (entityAct.action === "fed") {

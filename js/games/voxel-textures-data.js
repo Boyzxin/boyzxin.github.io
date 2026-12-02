@@ -1586,6 +1586,40 @@
       env.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
       osc.connect(env); env.connect(sfxCtx.destination);
       osc.start(now); osc.stop(now + 0.23);
+    } else if (action === "golem_attack") {
+      // Ağır demir darbe: alçak testere dalgası + gürültü patlaması
+      const osc = sfxCtx.createOscillator();
+      const env = sfxCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(130, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.22);
+      env.gain.setValueAtTime(0.26 * volScale, now);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      osc.connect(env); env.connect(sfxCtx.destination);
+      osc.start(now); osc.stop(now + 0.26);
+
+      const src = sfxCtx.createBufferSource();
+      src.buffer = sfxNoiseBuf;
+      const bp = sfxCtx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 520;
+      const nEnv = sfxCtx.createGain();
+      nEnv.gain.setValueAtTime(0.22 * volScale, now);
+      nEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      src.connect(bp); bp.connect(nEnv); nEnv.connect(sfxCtx.destination);
+      src.start(now); src.stop(now + 0.15);
+    } else if (action === "golem_repair") {
+      // Metalik tınlama (demir külçe onarımı / golem selamı)
+      [392, 587.33].forEach((f, idx) => {
+        const osc = sfxCtx.createOscillator();
+        const env = sfxCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(f, now + idx * 0.07);
+        env.gain.setValueAtTime(0.1 * volScale, now + idx * 0.07);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + 0.2);
+        osc.connect(env); env.connect(sfxCtx.destination);
+        osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.21);
+      });
     } else if (action === "feed") {
       [587.33, 783.99, 987.77].forEach((f, idx) => {
         const osc = sfxCtx.createOscillator();
