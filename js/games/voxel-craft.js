@@ -582,9 +582,10 @@
     let score = 0;
     let dayTime = 0.14; // Güzel bir sabah saati (0.00 - 0.625 Gündüz, 0.625 - 1.00 Gece)
 
-    // Oyuncu Durumu, Can (0..20) & Açlık (0..20) & Doğma Noktası
+    // Oyuncu Durumu, Can (0..20) & Açlık (0..20) & Zırh & Doğma Noktası
     let health = 20;
     let hunger = 20;
+    let equippedArmorId = 0;
     let hungerTimer = 0;
     let regenTimer = 0;
     let spawnPoint = { x: WX / 2 + 0.5, y: 18, z: WZ / 2 + 0.5 };
@@ -866,8 +867,21 @@
             } else if (y >= h - 3) {
               setBlockRaw(x, y, z, h <= WATER_LEVEL + 1 ? ITEM.SAND : ITEM.DIRT);
             } else {
-              // Taş içinde doğal Kömür Cevheri damarları!
-              setBlockRaw(x, y, z, rnd() < 0.085 ? ITEM.COAL_ORE : ITEM.STONE);
+              // Derinliğe göre Kömür, Demir, Altın, Elmas ve Zümrüt Cevheri Damarları!
+              const oreRoll = rnd();
+              if (y <= 5 && oreRoll < 0.042) {
+                setBlockRaw(x, y, z, ITEM.DIAMOND_ORE);
+              } else if (y <= 6 && oreRoll >= 0.042 && oreRoll < 0.064) {
+                setBlockRaw(x, y, z, ITEM.EMERALD_ORE);
+              } else if (y <= 9 && oreRoll >= 0.064 && oreRoll < 0.125) {
+                setBlockRaw(x, y, z, ITEM.GOLD_ORE);
+              } else if (y <= 14 && oreRoll >= 0.125 && oreRoll < 0.22) {
+                setBlockRaw(x, y, z, ITEM.IRON_ORE);
+              } else if (oreRoll >= 0.22 && oreRoll < 0.305) {
+                setBlockRaw(x, y, z, ITEM.COAL_ORE);
+              } else {
+                setBlockRaw(x, y, z, ITEM.STONE);
+              }
             }
           }
 
@@ -876,6 +890,26 @@
               setBlockRaw(x, wy, z, ITEM.WATER);
             }
           }
+        }
+      }
+
+      // Doğal Basamaklı Maden Kanyonu (Oyuncunun maden cevherlerine kolayca inebilmesi için!)
+      const caveStartX = Math.floor(WX / 2) - 10;
+      const caveZ = Math.floor(WZ / 2) - 7;
+      for (let step = 0; step < 11; step++) {
+        const cx = caveStartX + step;
+        const floorY = Math.max(2, 12 - step);
+        for (let dz = -1; dz <= 1; dz++) {
+          for (let cy = floorY; cy <= floorY + 4 && cy < WY - 1; cy++) {
+            if (getBlock(cx, cy, caveZ + dz) !== ITEM.WATER) {
+              setBlockRaw(cx, cy, caveZ + dz, 0);
+            }
+          }
+        }
+        // Kanyon duvarlarına görünür Demir, Altın ve Elmas damarları serpiştir
+        if (step >= 4 && floorY >= 2) {
+          setBlockRaw(caveStartX + step, floorY, caveZ - 2, step >= 8 ? ITEM.DIAMOND_ORE : step >= 6 ? ITEM.GOLD_ORE : ITEM.IRON_ORE);
+          setBlockRaw(caveStartX + step, floorY + 1, caveZ + 2, step >= 9 ? ITEM.EMERALD_ORE : step >= 6 ? ITEM.GOLD_ORE : ITEM.COAL_ORE);
         }
       }
 
@@ -964,7 +998,10 @@
       },
       onDamagePlayer(dmg, dirX, dirZ) {
         if (DIFFICULTIES[difficultyId].creative) return;
-        health = Math.max(0, health - dmg);
+        const armorMeta = equippedArmorId ? ITEMS_META[equippedArmorId] : null;
+        const reduction = armorMeta && armorMeta.armorReduction ? armorMeta.armorReduction : 0;
+        const finalDmg = Math.max(0.5, dmg * (1 - reduction));
+        health = Math.max(0, health - finalDmg);
         player.knockVx = dirX * 6.8;
         player.knockVz = dirZ * 6.8;
         if (player.onGround) {
@@ -1003,6 +1040,10 @@
       if (creative) return;
 
       let heartsHtml = "";
+      if (equippedArmorId && ITEMS_META[equippedArmorId]) {
+        const isDia = equippedArmorId === ITEM.DIAMOND_ARMOR;
+        heartsHtml += `<span style="font-size:0.72rem;font-weight:800;color:${isDia ? "#22d3ee" : "#e2e8f0"};margin-right:5px;">${isDia ? "💎" : "🛡️"}</span>`;
+      }
       for (let i = 0; i < 10; i++) {
         const hpVal = health - i * 2;
         if (hpVal >= 2) heartsHtml += `<span>❤️</span>`;
@@ -1129,22 +1170,27 @@
       invSlots = Array.from({ length: 36 }, () => null);
       if (diffKey === "creative") {
         const hot = [
-          ITEM.GRASS, ITEM.COBBLESTONE, ITEM.PLANKS, ITEM.TORCH,
-          ITEM.BED_ITEM, ITEM.DOOR_ITEM, ITEM.CHEST, ITEM.FURNACE, ITEM.STONE_SWORD
+          ITEM.DIAMOND_SWORD, ITEM.DIAMOND_PICKAXE, ITEM.GOLD_BLOCK, ITEM.DIAMOND_BLOCK,
+          ITEM.TORCH, ITEM.BED_ITEM, ITEM.DOOR_ITEM, ITEM.CHEST, ITEM.GOLDEN_APPLE
         ];
         hot.forEach((id, i) => { invSlots[i] = { id, count: isStackableItem(id) ? 64 : 1 }; });
-        invSlots[9] = { id: ITEM.STONE_PICKAXE, count: 1 };
-        invSlots[10] = { id: ITEM.STONE_AXE, count: 1 };
-        invSlots[11] = { id: ITEM.STONE_SHOVEL, count: 1 };
-        invSlots[12] = { id: ITEM.CRAFTING_TABLE, count: 64 };
-        invSlots[13] = { id: ITEM.WOOL, count: 64 };
-        invSlots[14] = { id: ITEM.COOKED_MEAT, count: 32 };
+        invSlots[9] = { id: ITEM.DIAMOND_ARMOR, count: 1 };
+        invSlots[10] = { id: ITEM.IRON_BLOCK, count: 64 };
+        invSlots[11] = { id: ITEM.DIAMOND_ORE, count: 64 };
+        invSlots[12] = { id: ITEM.GOLD_ORE, count: 64 };
+        invSlots[13] = { id: ITEM.IRON_ORE, count: 64 };
+        invSlots[14] = { id: ITEM.EMERALD_ORE, count: 64 };
+        invSlots[15] = { id: ITEM.CRAFTING_TABLE, count: 64 };
+        invSlots[16] = { id: ITEM.FURNACE, count: 64 };
+        invSlots[17] = { id: ITEM.GRASS, count: 64 };
+        invSlots[18] = { id: ITEM.PLANKS, count: 64 };
       } else if (diffKey === "survival_easy") {
         invSlots[0] = { id: ITEM.WOOD_SWORD, count: 1 };
-        invSlots[1] = { id: ITEM.OAK_LOG, count: 5 };
-        invSlots[2] = { id: ITEM.WOOL, count: 3 };
-        invSlots[3] = { id: ITEM.TORCH, count: 8 };
-        invSlots[4] = { id: ITEM.COOKED_MEAT, count: 5 };
+        invSlots[1] = { id: ITEM.STONE_PICKAXE, count: 1 };
+        invSlots[2] = { id: ITEM.OAK_LOG, count: 5 };
+        invSlots[3] = { id: ITEM.WOOL, count: 3 };
+        invSlots[4] = { id: ITEM.TORCH, count: 8 };
+        invSlots[5] = { id: ITEM.COOKED_MEAT, count: 5 };
       } else if (diffKey === "survival_normal") {
         invSlots[0] = { id: ITEM.OAK_LOG, count: 2 };
         invSlots[1] = { id: ITEM.TORCH, count: 4 };
@@ -1338,6 +1384,18 @@
 
       if (isFurnace) {
         const smelts = [
+          {
+            title: "🔩 Ham Demiri Erit → Demir Külçesi",
+            inId: ITEM.RAW_IRON, inCnt: 1,
+            fuelIds: [ITEM.COAL, ITEM.OAK_LOG, ITEM.PLANKS],
+            outId: ITEM.IRON_INGOT, outCnt: 1
+          },
+          {
+            title: "🪙 Ham Altını Erit → Altın Külçesi",
+            inId: ITEM.RAW_GOLD, inCnt: 1,
+            fuelIds: [ITEM.COAL, ITEM.OAK_LOG, ITEM.PLANKS],
+            outId: ITEM.GOLD_INGOT, outCnt: 1
+          },
           {
             title: "🍖 Çiğ Eti Pişir → Pişmiş Et (+8 Açlık, +3 Can)",
             inId: ITEM.RAW_MEAT, inCnt: 1,
@@ -1657,7 +1715,17 @@
         }
       }
 
-      score += id === ITEM.COAL_ORE ? 12 : id === ITEM.STONE ? 8 : 5;
+      score +=
+        id === ITEM.DIAMOND_ORE ? 60 :
+        id === ITEM.EMERALD_ORE ? 50 :
+        id === ITEM.GOLD_ORE ? 35 :
+        id === ITEM.IRON_ORE ? 20 :
+        id === ITEM.COAL_ORE ? 12 :
+        id === ITEM.STONE ? 8 : 5;
+      if (id === ITEM.DIAMOND_ORE && window.BoyzxinProgression) {
+        window.BoyzxinProgression.addXP(35);
+        showNote("💎 ELMAS BULDUNUZ! +60 Skor & +35 XP");
+      }
       onScore(score);
     }
 
@@ -1765,7 +1833,25 @@
         }
       }
 
-      // 2. Elde Yiyecek Varsa Ye
+      // 2. Elde Zırh Varsa Kuşan, Yiyecek Varsa Ye
+      const heldSlot = invSlots[selectedHotbar];
+      const heldMeta = heldSlot && heldSlot.count > 0 ? ITEMS_META[heldSlot.id] : null;
+      if (heldMeta && heldMeta.armorReduction) {
+        const prevArmor = equippedArmorId;
+        equippedArmorId = heldSlot.id;
+        if (!DIFFICULTIES[difficultyId].creative) {
+          heldSlot.count--;
+          if (heldSlot.count <= 0) invSlots[selectedHotbar] = null;
+          if (prevArmor) addItemToInventory(prevArmor, 1);
+        }
+        playMcSound("craft");
+        renderVitalsUI();
+        renderHotbarUI();
+        refreshViewmodelMesh();
+        showNote(`🛡️ ${heldMeta.armorTier} kuşanıldı! (%${Math.round(heldMeta.armorReduction * 100)} koruma)`);
+        return;
+      }
+
       if (tryEatHeldFood()) return;
 
       if (!hit || (hit.nx === 0 && hit.ny === 0 && hit.nz === 0)) return;
@@ -1895,6 +1981,7 @@
         dayTime,
         health,
         hunger,
+        equippedArmorId,
         spawnPoint,
         selectedHotbar,
         invSlots,
@@ -1946,6 +2033,7 @@
       dayTime = Number.isFinite(data.dayTime) ? data.dayTime : 0.14;
       health = Number.isFinite(data.health) ? data.health : 20;
       hunger = Number.isFinite(data.hunger) ? data.hunger : 20;
+      equippedArmorId = Number.isFinite(data.equippedArmorId) ? data.equippedArmorId : 0;
       selectedHotbar = Number.isFinite(data.selectedHotbar) ? data.selectedHotbar : 0;
 
       generateWorldTerrain(worldSeed);
@@ -2006,6 +2094,7 @@
       dayTime = 0.14;
       health = 20;
       hunger = 20;
+      equippedArmorId = 0;
       generateWorldTerrain(worldSeed);
       setupStarterInventory(difficultyId);
 

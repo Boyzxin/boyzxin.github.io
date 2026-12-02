@@ -22,8 +22,15 @@
     DOOR_UPPER: 18,
     CHEST: 19,
     FURNACE: 20,
+    IRON_ORE: 21,
+    GOLD_ORE: 22,
+    DIAMOND_ORE: 23,
+    EMERALD_ORE: 24,
+    IRON_BLOCK: 25,
+    GOLD_BLOCK: 26,
+    DIAMOND_BLOCK: 27,
 
-    // Üretilen Eşyalar, Aletler, Silahlar ve Yiyecekler
+    // Üretilen Eşyalar, Aletler, Silahlar, Zırhlar ve Yiyecekler
     STICK: 101,
     WOOD_PICKAXE: 102,
     STONE_PICKAXE: 103,
@@ -38,15 +45,36 @@
     DOOR_ITEM: 112,
     RAW_MEAT: 113,
     COOKED_MEAT: 114,
-    ROTTEN_FLESH: 115
+    ROTTEN_FLESH: 115,
+
+    RAW_IRON: 116,
+    IRON_INGOT: 117,
+    RAW_GOLD: 118,
+    GOLD_INGOT: 119,
+    DIAMOND: 120,
+    EMERALD: 121,
+    GOLDEN_APPLE: 122,
+
+    IRON_PICKAXE: 123,
+    IRON_AXE: 124,
+    IRON_SHOVEL: 125,
+    IRON_SWORD: 126,
+    IRON_ARMOR: 127,
+
+    GOLD_PICKAXE: 128,
+    GOLD_AXE: 129,
+    GOLD_SWORD: 130,
+
+    DIAMOND_PICKAXE: 131,
+    DIAMOND_AXE: 132,
+    DIAMOND_SHOVEL: 133,
+    DIAMOND_SWORD: 134,
+    DIAMOND_ARMOR: 135
   };
 
-  // Atlas Karoları (Her biri 16x16 piksel, toplam 24 karo = 384x16):
-  // 0:GrassTop, 1:GrassSide, 2:Dirt, 3:Stone, 4:Cobble, 5:LogSide, 6:LogTop,
-  // 7:Planks, 8:Leaves, 9:Sand, 10:Water, 11:CraftTop, 12:CraftSide, 13:Bedrock,
-  // 14:SkinArm, 15:CoalOre, 16:Wool, 17:ChestTop, 18:ChestFront, 19:FurnaceFront,
-  // 20:BedFootTop, 21:BedHeadTop, 22:BedSide, 23:DoorTex
-  const TILE_COUNT = 24;
+  // Atlas Karoları (Her biri 16x16 piksel, toplam 31 karo):
+  // 24:IronOre, 25:GoldOre, 26:DiamondOre, 27:EmeraldOre, 28:IronBlock, 29:GoldBlock, 30:DiamondBlock
+  const TILE_COUNT = 31;
 
   const ITEMS_META = {
     [ITEM.GRASS]: {
@@ -149,6 +177,41 @@
       prefTool: "pickaxe", dropId: ITEM.FURNACE, soundMat: "stone",
       faces: { top: 3, bottom: 3, side: 19 }
     },
+    [ITEM.IRON_ORE]: {
+      id: ITEM.IRON_ORE, name: "Demir Cevheri", isBlock: true, hardness: 2.6,
+      prefTool: "pickaxe", dropId: ITEM.RAW_IRON, soundMat: "stone",
+      faces: { top: 24, bottom: 24, side: 24 }
+    },
+    [ITEM.GOLD_ORE]: {
+      id: ITEM.GOLD_ORE, name: "Altın Cevheri", isBlock: true, hardness: 2.8,
+      prefTool: "pickaxe", dropId: ITEM.RAW_GOLD, soundMat: "stone",
+      faces: { top: 25, bottom: 25, side: 25 }
+    },
+    [ITEM.DIAMOND_ORE]: {
+      id: ITEM.DIAMOND_ORE, name: "Elmas Cevheri", isBlock: true, hardness: 3.1,
+      prefTool: "pickaxe", dropId: ITEM.DIAMOND, soundMat: "stone",
+      faces: { top: 26, bottom: 26, side: 26 }
+    },
+    [ITEM.EMERALD_ORE]: {
+      id: ITEM.EMERALD_ORE, name: "Zümrüt Cevheri", isBlock: true, hardness: 3.0,
+      prefTool: "pickaxe", dropId: ITEM.EMERALD, soundMat: "stone",
+      faces: { top: 27, bottom: 27, side: 27 }
+    },
+    [ITEM.IRON_BLOCK]: {
+      id: ITEM.IRON_BLOCK, name: "Demir Bloğu", isBlock: true, hardness: 2.8,
+      prefTool: "pickaxe", dropId: ITEM.IRON_BLOCK, soundMat: "stone",
+      faces: { top: 28, bottom: 28, side: 28 }
+    },
+    [ITEM.GOLD_BLOCK]: {
+      id: ITEM.GOLD_BLOCK, name: "Altın Bloğu", isBlock: true, hardness: 2.8,
+      prefTool: "pickaxe", dropId: ITEM.GOLD_BLOCK, soundMat: "stone",
+      faces: { top: 29, bottom: 29, side: 29 }
+    },
+    [ITEM.DIAMOND_BLOCK]: {
+      id: ITEM.DIAMOND_BLOCK, name: "Elmas Bloğu", isBlock: true, hardness: 3.2,
+      prefTool: "pickaxe", dropId: ITEM.DIAMOND_BLOCK, soundMat: "stone",
+      faces: { top: 30, bottom: 30, side: 30 }
+    },
 
     // Aletler, Silahlar ve Eşyalar
     [ITEM.STICK]: { id: ITEM.STICK, name: "Çubuk", isBlock: false, stackable: true, attackDmg: 2 },
@@ -167,7 +230,31 @@
 
     [ITEM.RAW_MEAT]: { id: ITEM.RAW_MEAT, name: "Çiğ Et (Sağ Tık: Ye)", isBlock: false, stackable: true, foodRestore: 3, healRestore: 1 },
     [ITEM.COOKED_MEAT]: { id: ITEM.COOKED_MEAT, name: "Pişmiş Et (Sağ Tık: Ye)", isBlock: false, stackable: true, foodRestore: 8, healRestore: 3 },
-    [ITEM.ROTTEN_FLESH]: { id: ITEM.ROTTEN_FLESH, name: "Çürük Et (Sağ Tık: Ye)", isBlock: false, stackable: true, foodRestore: 2, healRestore: 0 }
+    [ITEM.ROTTEN_FLESH]: { id: ITEM.ROTTEN_FLESH, name: "Çürük Et (Sağ Tık: Ye)", isBlock: false, stackable: true, foodRestore: 2, healRestore: 0 },
+
+    [ITEM.RAW_IRON]: { id: ITEM.RAW_IRON, name: "Ham Demir (Fırında Erit)", isBlock: false, stackable: true, attackDmg: 2 },
+    [ITEM.IRON_INGOT]: { id: ITEM.IRON_INGOT, name: "Demir Külçesi", isBlock: false, stackable: true, attackDmg: 2 },
+    [ITEM.RAW_GOLD]: { id: ITEM.RAW_GOLD, name: "Ham Altın (Fırında Erit)", isBlock: false, stackable: true, attackDmg: 2 },
+    [ITEM.GOLD_INGOT]: { id: ITEM.GOLD_INGOT, name: "Altın Külçesi", isBlock: false, stackable: true, attackDmg: 2 },
+    [ITEM.DIAMOND]: { id: ITEM.DIAMOND, name: "Elmas", isBlock: false, stackable: true, attackDmg: 2 },
+    [ITEM.EMERALD]: { id: ITEM.EMERALD, name: "Zümrüt", isBlock: false, stackable: true, attackDmg: 2 },
+    [ITEM.GOLDEN_APPLE]: { id: ITEM.GOLDEN_APPLE, name: "🌟 Altın Elma (Sağ Tık: Tam Can)", isBlock: false, stackable: true, foodRestore: 20, healRestore: 20 },
+
+    [ITEM.IRON_PICKAXE]: { id: ITEM.IRON_PICKAXE, name: "Demir Kazma", isBlock: false, toolType: "pickaxe", speedMult: 9.0, attackDmg: 5.5 },
+    [ITEM.IRON_AXE]: { id: ITEM.IRON_AXE, name: "Demir Balta", isBlock: false, toolType: "axe", speedMult: 8.5, attackDmg: 8.0 },
+    [ITEM.IRON_SHOVEL]: { id: ITEM.IRON_SHOVEL, name: "Demir Kürek", isBlock: false, toolType: "shovel", speedMult: 9.0, attackDmg: 5.0 },
+    [ITEM.IRON_SWORD]: { id: ITEM.IRON_SWORD, name: "Demir Kılıç", isBlock: false, toolType: "sword", speedMult: 1.8, attackDmg: 11.5 },
+    [ITEM.IRON_ARMOR]: { id: ITEM.IRON_ARMOR, name: "🛡️ Demir Zırh (Sağ Tık: Kuşan)", isBlock: false, armorReduction: 0.45, armorTier: "Demir Zırh" },
+
+    [ITEM.GOLD_PICKAXE]: { id: ITEM.GOLD_PICKAXE, name: "Altın Kazma (Süper Hızlı)", isBlock: false, toolType: "pickaxe", speedMult: 14.0, attackDmg: 5.0 },
+    [ITEM.GOLD_AXE]: { id: ITEM.GOLD_AXE, name: "Altın Balta (Süper Hızlı)", isBlock: false, toolType: "axe", speedMult: 13.0, attackDmg: 7.5 },
+    [ITEM.GOLD_SWORD]: { id: ITEM.GOLD_SWORD, name: "Altın Kılıç", isBlock: false, toolType: "sword", speedMult: 2.0, attackDmg: 10.5 },
+
+    [ITEM.DIAMOND_PICKAXE]: { id: ITEM.DIAMOND_PICKAXE, name: "💎 Elmas Kazma", isBlock: false, toolType: "pickaxe", speedMult: 12.5, attackDmg: 7.0 },
+    [ITEM.DIAMOND_AXE]: { id: ITEM.DIAMOND_AXE, name: "💎 Elmas Balta", isBlock: false, toolType: "axe", speedMult: 12.0, attackDmg: 10.5 },
+    [ITEM.DIAMOND_SHOVEL]: { id: ITEM.DIAMOND_SHOVEL, name: "💎 Elmas Kürek", isBlock: false, toolType: "shovel", speedMult: 12.5, attackDmg: 6.5 },
+    [ITEM.DIAMOND_SWORD]: { id: ITEM.DIAMOND_SWORD, name: "💎 Elmas Kılıç", isBlock: false, toolType: "sword", speedMult: 2.0, attackDmg: 15.0 },
+    [ITEM.DIAMOND_ARMOR]: { id: ITEM.DIAMOND_ARMOR, name: "💎 Elmas Zırh (Sağ Tık: Kuşan)", isBlock: false, armorReduction: 0.72, armorTier: "Elmas Zırh" }
   };
 
   function isStackableItem(id) {
@@ -441,6 +528,80 @@
       g.fillRect(12, 9, 2, 2);
     }
 
+    // 24: Iron Ore (Demir Cevheri)
+    {
+      const g = tiles[24].getContext("2d");
+      g.drawImage(tiles[3], 0, 0);
+      const specks = [[3,3],[4,3],[4,4], [10,3],[11,4], [4,10],[5,10],[5,11], [11,10],[12,10],[11,11]];
+      specks.forEach(([x, y], i) => {
+        g.fillStyle = i % 2 === 0 ? "#e2c4a8" : "#b8906e";
+        g.fillRect(x, y, 1, 1);
+      });
+    }
+
+    // 25: Gold Ore (Altın Cevheri)
+    {
+      const g = tiles[25].getContext("2d");
+      g.drawImage(tiles[3], 0, 0);
+      const specks = [[3,4],[4,4],[4,5], [10,3],[11,3],[10,4], [5,11],[6,11],[6,12], [11,10],[12,11]];
+      specks.forEach(([x, y], i) => {
+        g.fillStyle = i % 3 === 0 ? "#fef08a" : "#facc15";
+        g.fillRect(x, y, 1, 1);
+      });
+    }
+
+    // 26: Diamond Ore (Elmas Cevheri)
+    {
+      const g = tiles[26].getContext("2d");
+      g.drawImage(tiles[3], 0, 0);
+      const specks = [[3,3],[4,3],[3,4], [11,4],[12,4],[11,5], [4,11],[5,11],[5,12], [10,10],[11,10],[11,11]];
+      specks.forEach(([x, y], i) => {
+        g.fillStyle = i % 3 === 0 ? "#cffafe" : "#22d3ee";
+        g.fillRect(x, y, 1, 1);
+      });
+    }
+
+    // 27: Emerald Ore (Zümrüt Cevheri)
+    {
+      const g = tiles[27].getContext("2d");
+      g.drawImage(tiles[3], 0, 0);
+      const specks = [[4,3],[4,4], [11,4],[11,5], [4,11],[5,11], [10,10],[10,11]];
+      specks.forEach(([x, y], i) => {
+        g.fillStyle = i % 2 === 0 ? "#4ade80" : "#10b981";
+        g.fillRect(x, y, 1, 1);
+      });
+    }
+
+    // 28: Iron Block (Parlak Demir Bloğu)
+    {
+      const g = tiles[28].getContext("2d");
+      drawSpeckled(g, 2828, ["#e2e8f0", "#cbd5e1", "#f8fafc", "#94a3b8"]);
+      g.strokeStyle = "#94a3b8";
+      g.strokeRect(0.5, 0.5, 15, 15);
+      g.strokeStyle = "#ffffff";
+      g.strokeRect(1.5, 1.5, 13, 13);
+    }
+
+    // 29: Gold Block (Parlak Altın Bloğu)
+    {
+      const g = tiles[29].getContext("2d");
+      drawSpeckled(g, 2929, ["#facc15", "#eab308", "#fde047", "#ca8a04"]);
+      g.strokeStyle = "#b45309";
+      g.strokeRect(0.5, 0.5, 15, 15);
+      g.strokeStyle = "#fef9c3";
+      g.strokeRect(1.5, 1.5, 13, 13);
+    }
+
+    // 30: Diamond Block (Parlak Elmas Bloğu)
+    {
+      const g = tiles[30].getContext("2d");
+      drawSpeckled(g, 3030, ["#22d3ee", "#06b6d4", "#67e8f9", "#0891b2"]);
+      g.strokeStyle = "#0e7490";
+      g.strokeRect(0.5, 0.5, 15, 15);
+      g.strokeStyle = "#ecfeff";
+      g.strokeRect(1.5, 1.5, 13, 13);
+    }
+
     return tiles;
   }
 
@@ -494,7 +655,15 @@
     M: "#92400e", // Pişmiş Et kahve
     N: "#d97706", // Pişmiş Et açık
     Z: "#65a30d", // Çürük Et yeşil
-    L: "#f8fafc"  // Beyaz yastık
+    L: "#f8fafc", // Beyaz
+    I: "#e2e8f0", // Demir açık
+    J: "#94a3b8", // Demir koyu
+    A: "#facc15", // Altın parlak
+    O: "#ca8a04", // Altın koyu
+    E: "#22d3ee", // Elmas parlak
+    T: "#0891b2", // Elmas koyu
+    V: "#10b981", // Zümrüt yeşil
+    U: "#d4b499"  // Ham demir bej
   };
 
   const TOOL_SPRITES = {
@@ -592,6 +761,126 @@
       "................","................",".....ZZZZRR.....","...ZZZZRRRRZZ...",
       "..ZZZZZRRRZZZZ..","..ZZZRRRRZZZZZ..","...ZZZZZZZZZZ...","....ZZZZZZZZ....",
       ".....ZZZZZZ.....","................","................","................",
+      "................","................","................","................"
+    ],
+    [ITEM.RAW_IRON]: [
+      "................","................",".....UUUUU......","...UUUJJUUUU....",
+      "..UUULUUUUJUU...","..UUUUUUUUUUU...","...UUJUUUUUU....","....UUUUUUU.....",
+      ".....UUUUU......","................","................","................",
+      "................","................","................","................"
+    ],
+    [ITEM.IRON_INGOT]: [
+      "................","................","................","....IIIIIIII....",
+      "...ILLLLLLLLI...","..IIIIIIIIIIII..","..IJJJJJJJJJJI..","...JJJJJJJJJJ...",
+      "................","................","................","................",
+      "................","................","................","................"
+    ],
+    [ITEM.RAW_GOLD]: [
+      "................","................",".....AAAAA......","...AAAOAAAAA....",
+      "..AAAYAAAAOAA...","..AAAAAAAAAAA...","...AAOAAAAAA....","....AAAAAAA.....",
+      ".....AAAAA......","................","................","................",
+      "................","................","................","................"
+    ],
+    [ITEM.GOLD_INGOT]: [
+      "................","................","................","....AAAAAAAA....",
+      "...AYYYYYYYYA...","..AAAAAAAAAAAA..","..AOOOOOOOOOOA..","...OOOOOOOOOO...",
+      "................","................","................","................",
+      "................","................","................","................"
+    ],
+    [ITEM.DIAMOND]: [
+      "................","................","......EEEE......","....EELEEEEEE...",
+      "...EELLLEEEEEE..","..EEEEEEEEEEET..","..EEEEEEEEEEET..","...TEEEEEEEEET..",
+      "....TEEEEEEET...",".....TEEEEET....","......TTTTT.....","................",
+      "................","................","................","................"
+    ],
+    [ITEM.EMERALD]: [
+      "................","......VVVV......",".....VLLVVV.....","....VVLVVVVV....",
+      "....VVVVVVVV....","....VVVVVVVV....","....VVVVVVVV....","....VVVVVVVV....",
+      ".....VVVVVV.....","......VVVV......","................","................",
+      "................","................","................","................"
+    ],
+    [ITEM.GOLDEN_APPLE]: [
+      ".......SS.......","........VV......",".....AAAAAA.....","...AAYYYYAAAA...",
+      "..AAYYAAAAAAAA..","..AAAAAAAAAAAA..","..AAAAAAAAAAAO..","...AAAAAAAAAA...",
+      "....AAAAAAAA....",".....OOOOOO.....","................","................",
+      "................","................","................","................"
+    ],
+    [ITEM.IRON_PICKAXE]: [
+      "................",".....IIIIII.....","...IIIIIIIII....","..IIJ....SIII...",
+      "..IJ....SS.II...",".......SS...IJ..","......SS....J...",".....SS.........",
+      "....SS..........","...SS...........","..SS............",".SS.............",
+      ".S..............","................","................","................"
+    ],
+    [ITEM.IRON_AXE]: [
+      "................",".......IIII.....","......IIIII.....",".....IIIIII.....",
+      ".....IIJ.SS.....","......J.SS......",".......SS.......","......SS........",
+      ".....SS.........","....SS..........","...SS...........","..SS............",
+      ".SS.............","................","................","................"
+    ],
+    [ITEM.IRON_SHOVEL]: [
+      "................","..........III...",".........IIIII..",".........IIIIJ..",
+      ".........SIIJ...","........SS......",".......SS.......","......SS........",
+      ".....SS.........","....SS..........","...SS...........","..SS............",
+      ".SS.............","................","................","................"
+    ],
+    [ITEM.IRON_SWORD]: [
+      ".............II.","............III.","...........IIIJ.","..........IIIJ..",
+      ".........IIIJ...","........IIIJ....","....JJ..IIJ.....",".....JJIIJ......",
+      "......JJJ.......",".....SSJJ.......","....SS..J.......","...SS...........",
+      "..SS............",".JJ.............","................","................"
+    ],
+    [ITEM.IRON_ARMOR]: [
+      "................","..III......III..",".IIIII....IIIII.",".IIIIIIIIIIIIII.",
+      ".IIILLIIIILLIII.","..IIIIIIIIIIII..","...IIIIIIIIII...","...IIIIIIIIII...",
+      "...IIIIIIIIII...","...IJJJJJJJJI...","....JJJJJJJJ....","................",
+      "................","................","................","................"
+    ],
+    [ITEM.GOLD_PICKAXE]: [
+      "................",".....AAAAAA.....","...AAAAAAAAA....","..AAO....SAAA...",
+      "..AO....SS.AA...",".......SS...AO..","......SS....O...",".....SS.........",
+      "....SS..........","...SS...........","..SS............",".SS.............",
+      ".S..............","................","................","................"
+    ],
+    [ITEM.GOLD_AXE]: [
+      "................",".......AAAA.....","......AAAAA.....",".....AAAAAA.....",
+      ".....AAO.SS.....","......O.SS......",".......SS.......","......SS........",
+      ".....SS.........","....SS..........","...SS...........","..SS............",
+      ".SS.............","................","................","................"
+    ],
+    [ITEM.GOLD_SWORD]: [
+      ".............AA.","............AAA.","...........AAAO.","..........AAAO..",
+      ".........AAAO...","........AAAO....","....OO..AAO.....",".....OOAAO......",
+      "......OOO.......",".....SSOO.......","....SS..O.......","...SS...........",
+      "..SS............",".OO.............","................","................"
+    ],
+    [ITEM.DIAMOND_PICKAXE]: [
+      "................",".....EEEEEE.....","...EEEEEEEEE....","..EET....SEEE...",
+      "..ET....SS.EE...",".......SS...ET..","......SS....T...",".....SS.........",
+      "....SS..........","...SS...........","..SS............",".SS.............",
+      ".S..............","................","................","................"
+    ],
+    [ITEM.DIAMOND_AXE]: [
+      "................",".......EEEE.....","......EEEEE.....",".....EEEEEE.....",
+      ".....EET.SS.....","......T.SS......",".......SS.......","......SS........",
+      ".....SS.........","....SS..........","...SS...........","..SS............",
+      ".SS.............","................","................","................"
+    ],
+    [ITEM.DIAMOND_SHOVEL]: [
+      "................","..........EEE...",".........EEEEE..",".........EEEET..",
+      ".........SEET...","........SS......",".......SS.......","......SS........",
+      ".....SS.........","....SS..........","...SS...........","..SS............",
+      ".SS.............","................","................","................"
+    ],
+    [ITEM.DIAMOND_SWORD]: [
+      ".............EE.","............EEE.","...........EEET.","..........EEET..",
+      ".........EEET...","........EEET....","....TT..EET.....",".....TTEET......",
+      "......TTT.......",".....SSTT.......","....SS..T.......","...SS...........",
+      "..SS............",".TT.............","................","................"
+    ],
+    [ITEM.DIAMOND_ARMOR]: [
+      "................","..EEE......EEE..",".EEEEE....EEEEE.",".EEEEEEEEEEEEEE.",
+      ".EEELLLEEELLLEE.","..EEEEEEEEEEEE..","...EEEEEEEEEE...","...EEEEEEEEEE...",
+      "...EEEEEEEEEE...","...ETTTTTTTTE...","....TTTTTTTT....","................",
       "................","................","................","................"
     ]
   };
@@ -876,6 +1165,117 @@
       minGrid: 3, pattern: [[ITEM.COBBLESTONE], [ITEM.STICK], [ITEM.STICK]],
       ingredients: [{ id: ITEM.COBBLESTONE, count: 1 }, { id: ITEM.STICK, count: 2 }],
       output: { id: ITEM.STONE_SHOVEL, count: 1 }
+    },
+    // DEMİR EKİPMANLAR & BLOK
+    {
+      id: "iron_pickaxe", name: "Demir Kazma", desc: "3 Demir Külçesi + 2 Çubuk (Tüm madenleri hızla kazar)",
+      minGrid: 3, pattern: [[ITEM.IRON_INGOT, ITEM.IRON_INGOT, ITEM.IRON_INGOT], [0, ITEM.STICK, 0], [0, ITEM.STICK, 0]],
+      ingredients: [{ id: ITEM.IRON_INGOT, count: 3 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.IRON_PICKAXE, count: 1 }
+    },
+    {
+      id: "iron_sword", name: "Demir Kılıç", desc: "2 Demir Külçesi + 1 Çubuk (11.5 Hasar)",
+      minGrid: 3, pattern: [[ITEM.IRON_INGOT], [ITEM.IRON_INGOT], [ITEM.STICK]],
+      ingredients: [{ id: ITEM.IRON_INGOT, count: 2 }, { id: ITEM.STICK, count: 1 }],
+      output: { id: ITEM.IRON_SWORD, count: 1 }
+    },
+    {
+      id: "iron_axe", name: "Demir Balta", desc: "3 Demir Külçesi + 2 Çubuk",
+      minGrid: 3, pattern: [[ITEM.IRON_INGOT, ITEM.IRON_INGOT], [ITEM.IRON_INGOT, ITEM.STICK], [0, ITEM.STICK]],
+      ingredients: [{ id: ITEM.IRON_INGOT, count: 3 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.IRON_AXE, count: 1 }
+    },
+    {
+      id: "iron_shovel", name: "Demir Kürek", desc: "1 Demir Külçesi + 2 Çubuk",
+      minGrid: 3, pattern: [[ITEM.IRON_INGOT], [ITEM.STICK], [ITEM.STICK]],
+      ingredients: [{ id: ITEM.IRON_INGOT, count: 1 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.IRON_SHOVEL, count: 1 }
+    },
+    {
+      id: "iron_armor", name: "🛡️ Demir Zırh", desc: "8 Demir Külçesi → Zombi hasarını %45 azaltır",
+      minGrid: 3,
+      pattern: [[ITEM.IRON_INGOT, 0, ITEM.IRON_INGOT], [ITEM.IRON_INGOT, ITEM.IRON_INGOT, ITEM.IRON_INGOT], [ITEM.IRON_INGOT, ITEM.IRON_INGOT, ITEM.IRON_INGOT]],
+      ingredients: [{ id: ITEM.IRON_INGOT, count: 8 }],
+      output: { id: ITEM.IRON_ARMOR, count: 1 }
+    },
+    {
+      id: "iron_block", name: "Demir Bloğu", desc: "9 Demir Külçesi (3x3)",
+      minGrid: 3,
+      pattern: [[ITEM.IRON_INGOT, ITEM.IRON_INGOT, ITEM.IRON_INGOT], [ITEM.IRON_INGOT, ITEM.IRON_INGOT, ITEM.IRON_INGOT], [ITEM.IRON_INGOT, ITEM.IRON_INGOT, ITEM.IRON_INGOT]],
+      ingredients: [{ id: ITEM.IRON_INGOT, count: 9 }],
+      output: { id: ITEM.IRON_BLOCK, count: 1 }
+    },
+    // ALTIN EKİPMANLAR, ALTIN ELMA & BLOK
+    {
+      id: "golden_apple", name: "🌟 Altın Elma", desc: "4 Altın Külçesi + 1 Yaprak → Can ve Açlığı anında fuller!",
+      minGrid: 3,
+      pattern: [[0, ITEM.GOLD_INGOT, 0], [ITEM.GOLD_INGOT, ITEM.LEAVES, ITEM.GOLD_INGOT], [0, ITEM.GOLD_INGOT, 0]],
+      ingredients: [{ id: ITEM.GOLD_INGOT, count: 4 }, { id: ITEM.LEAVES, count: 1 }],
+      output: { id: ITEM.GOLDEN_APPLE, count: 1 }
+    },
+    {
+      id: "gold_pickaxe", name: "Altın Kazma", desc: "3 Altın Külçesi + 2 Çubuk (Ultra hızlı kazım!)",
+      minGrid: 3, pattern: [[ITEM.GOLD_INGOT, ITEM.GOLD_INGOT, ITEM.GOLD_INGOT], [0, ITEM.STICK, 0], [0, ITEM.STICK, 0]],
+      ingredients: [{ id: ITEM.GOLD_INGOT, count: 3 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.GOLD_PICKAXE, count: 1 }
+    },
+    {
+      id: "gold_sword", name: "Altın Kılıç", desc: "2 Altın Külçesi + 1 Çubuk",
+      minGrid: 3, pattern: [[ITEM.GOLD_INGOT], [ITEM.GOLD_INGOT], [ITEM.STICK]],
+      ingredients: [{ id: ITEM.GOLD_INGOT, count: 2 }, { id: ITEM.STICK, count: 1 }],
+      output: { id: ITEM.GOLD_SWORD, count: 1 }
+    },
+    {
+      id: "gold_axe", name: "Altın Balta", desc: "3 Altın Külçesi + 2 Çubuk",
+      minGrid: 3, pattern: [[ITEM.GOLD_INGOT, ITEM.GOLD_INGOT], [ITEM.GOLD_INGOT, ITEM.STICK], [0, ITEM.STICK]],
+      ingredients: [{ id: ITEM.GOLD_INGOT, count: 3 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.GOLD_AXE, count: 1 }
+    },
+    {
+      id: "gold_block", name: "Altın Bloğu", desc: "9 Altın Külçesi (3x3)",
+      minGrid: 3,
+      pattern: [[ITEM.GOLD_INGOT, ITEM.GOLD_INGOT, ITEM.GOLD_INGOT], [ITEM.GOLD_INGOT, ITEM.GOLD_INGOT, ITEM.GOLD_INGOT], [ITEM.GOLD_INGOT, ITEM.GOLD_INGOT, ITEM.GOLD_INGOT]],
+      ingredients: [{ id: ITEM.GOLD_INGOT, count: 9 }],
+      output: { id: ITEM.GOLD_BLOCK, count: 1 }
+    },
+    // ELMAS EKİPMANLAR, ZIRH & BLOK
+    {
+      id: "diamond_sword", name: "💎 Elmas Kılıç", desc: "2 Elmas + 1 Çubuk (15 Hasar — En Güçlü Silah!)",
+      minGrid: 3, pattern: [[ITEM.DIAMOND], [ITEM.DIAMOND], [ITEM.STICK]],
+      ingredients: [{ id: ITEM.DIAMOND, count: 2 }, { id: ITEM.STICK, count: 1 }],
+      output: { id: ITEM.DIAMOND_SWORD, count: 1 }
+    },
+    {
+      id: "diamond_pickaxe", name: "💎 Elmas Kazma", desc: "3 Elmas + 2 Çubuk (En üst seviye kazma!)",
+      minGrid: 3, pattern: [[ITEM.DIAMOND, ITEM.DIAMOND, ITEM.DIAMOND], [0, ITEM.STICK, 0], [0, ITEM.STICK, 0]],
+      ingredients: [{ id: ITEM.DIAMOND, count: 3 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.DIAMOND_PICKAXE, count: 1 }
+    },
+    {
+      id: "diamond_axe", name: "💎 Elmas Balta", desc: "3 Elmas + 2 Çubuk",
+      minGrid: 3, pattern: [[ITEM.DIAMOND, ITEM.DIAMOND], [ITEM.DIAMOND, ITEM.STICK], [0, ITEM.STICK]],
+      ingredients: [{ id: ITEM.DIAMOND, count: 3 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.DIAMOND_AXE, count: 1 }
+    },
+    {
+      id: "diamond_shovel", name: "💎 Elmas Kürek", desc: "1 Elmas + 2 Çubuk",
+      minGrid: 3, pattern: [[ITEM.DIAMOND], [ITEM.STICK], [ITEM.STICK]],
+      ingredients: [{ id: ITEM.DIAMOND, count: 1 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.DIAMOND_SHOVEL, count: 1 }
+    },
+    {
+      id: "diamond_armor", name: "💎 Elmas Zırh", desc: "8 Elmas → Zombi hasarını %72 azaltır!",
+      minGrid: 3,
+      pattern: [[ITEM.DIAMOND, 0, ITEM.DIAMOND], [ITEM.DIAMOND, ITEM.DIAMOND, ITEM.DIAMOND], [ITEM.DIAMOND, ITEM.DIAMOND, ITEM.DIAMOND]],
+      ingredients: [{ id: ITEM.DIAMOND, count: 8 }],
+      output: { id: ITEM.DIAMOND_ARMOR, count: 1 }
+    },
+    {
+      id: "diamond_block", name: "💎 Elmas Bloğu", desc: "9 Elmas (3x3)",
+      minGrid: 3,
+      pattern: [[ITEM.DIAMOND, ITEM.DIAMOND, ITEM.DIAMOND], [ITEM.DIAMOND, ITEM.DIAMOND, ITEM.DIAMOND], [ITEM.DIAMOND, ITEM.DIAMOND, ITEM.DIAMOND]],
+      ingredients: [{ id: ITEM.DIAMOND, count: 9 }],
+      output: { id: ITEM.DIAMOND_BLOCK, count: 1 }
     }
   ];
 
