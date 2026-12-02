@@ -34,7 +34,7 @@
       playMcSound
     } = VData;
 
-    const LS_SAVE = "boyzxin_mc_three_v3";
+    const LS_SAVE = "boyzxin_mc_three_v4";
 
     // 64 x 32 x 64 Dünya (4x4 = 16 Chunk)
     const WX = 64;
@@ -359,6 +359,15 @@
                 <div id="mcFurnaceActions" style="display:flex;flex-direction:column;gap:7px;"></div>
               </div>
 
+              <!-- Köylü Ticaret Bölümü (Köylü NPC'ye sağ tıklayınca görünür) -->
+              <div id="mcTradePanel" style="display:none;padding:12px;background:#151922;border-radius:10px;border:1px solid #10b981;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                  <div style="font-size:0.84rem;color:#4ade80;font-weight:800;" id="mcTraderHeading">🤝 Köylü Ticareti</div>
+                  <div style="font-size:0.76rem;background:rgba(16,185,129,0.18);border:1px solid #10b981;padding:3px 10px;border-radius:999px;color:#a7f3d0;" id="mcEmeraldCountBadge">💚 Zümrüt: 0</div>
+                </div>
+                <div id="mcTradeList" style="display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto;"></div>
+              </div>
+
               <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:4px;">Çanta Envanteri *(Pencere dışına tıklayarak da yere eşya atabilirsiniz)*</div>
               <div class="mc-grid-9" id="mcBackpackGrid" style="margin-bottom:10px;"></div>
 
@@ -441,6 +450,10 @@
     const chestGridEl = root.querySelector("#mcChestGrid");
     const furnacePanel = root.querySelector("#mcFurnacePanel");
     const furnaceActionsEl = root.querySelector("#mcFurnaceActions");
+    const tradePanel = root.querySelector("#mcTradePanel");
+    const traderHeadingEl = root.querySelector("#mcTraderHeading");
+    const emeraldCountBadge = root.querySelector("#mcEmeraldCountBadge");
+    const tradeListEl = root.querySelector("#mcTradeList");
     const rightBookCol = root.querySelector("#mcRightBookCol");
     const invLayout = root.querySelector("#mcInvLayout");
     const gridLabel = root.querySelector("#mcGridLabel");
@@ -575,6 +588,8 @@
     let bedsMap = {};    // "x,y,z" -> { partnerKey, isHead }
     let chestsData = {}; // "x,y,z" -> Array(27)
     let activeChestKey = null;
+    let activeVillagerInfo = null;
+    let lastVillageInfo = null;
 
     let worldSeed = 424242;
     let worldName = "minecraft-dunyam";
@@ -610,17 +625,19 @@
       voxels[vIdx(x, y, z)] = id;
     }
 
-    // Fizik için katı mı? (Su ve Meşale geçilebilir; Açık Kapı geçilebilir; Yatak yarım blok!)
+    // Fizik için katı mı? (Su, Meşale, Buğday Ekini geçilebilir; Çit 1.5 blok yüksekliğinde!)
     function isSolidAt(x, y, z, entityBaseY = -999) {
+      if (y > 0 && getBlock(x, y - 1, z) === ITEM.FENCE && entityBaseY < y + 0.52) {
+        return true; // 1.5 blok çit yüksekliği: hayvanlar ve zombiler çitten atlayamaz!
+      }
       const id = getBlock(x, y, z);
-      if (id === 0 || id === ITEM.WATER || id === ITEM.TORCH) return false;
+      if (id === 0 || id === ITEM.WATER || id === ITEM.TORCH || id === ITEM.WHEAT_CROP) return false;
       if (id === ITEM.DOOR_LOWER || id === ITEM.DOOR_UPPER) {
         const lowerY = id === ITEM.DOOR_UPPER ? y - 1 : y;
         const d = doorsMap[`${x},${lowerY},${z}`];
         return d ? !d.open : true;
       }
       if (id === ITEM.BED_FOOT || id === ITEM.BED_HEAD) {
-        // Yatağın yüksekliği 0.56 olduğu için üstünde yürünür (entityBaseY >= y + 0.52 ise çakışmaz)
         if (entityBaseY >= y + 0.52) return false;
         return true;
       }
@@ -640,13 +657,26 @@
       return false;
     }
 
-    // ==================== KAPI VE MEŞALE 3D NESNELERİ ====================
+    // ==================== KAPI, MEŞALE, AHŞAP ÇİT VE BUĞDAY EKİNİ 3D NESNELERİ ====================
     const doorGeo = new THREE.BoxGeometry(0.98, 1.98, 0.16);
     const doorMat = new THREE.MeshLambertMaterial({ map: tileTextures[23] });
     const torchStickGeo = new THREE.BoxGeometry(0.13, 0.54, 0.13);
     const torchStickMat = new THREE.MeshLambertMaterial({ color: 0x7c562b });
     const torchFlameGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
     const torchFlameMat = new THREE.MeshBasicMaterial({ color: 0xffcf40 });
+
+    const fencePostGeo = new THREE.BoxGeometry(0.24, 1.0, 0.24);
+    const fenceRailXGeo = new THREE.BoxGeometry(0.5, 0.12, 0.1);
+    const fenceRailZGeo = new THREE.BoxGeometry(0.1, 0.12, 0.5);
+    const fenceMat = new THREE.MeshLambertMaterial({ map: tileTextures[7] });
+    const wheatStalkGeo = new THREE.BoxGeometry(0.12, 0.72, 0.12);
+    const wheatMat = new THREE.MeshLambertMaterial({ color: 0xeab308 });
+
+    function canFenceConnect(nx, ny, nz) {
+      const b = getBlock(nx, ny, nz);
+      if (b === 0 || b === ITEM.WATER || b === ITEM.TORCH || b === ITEM.WHEAT_CROP) return false;
+      return true;
+    }
 
     function rebuildSpecialMeshes() {
       while (specialBlocksGroup.children.length) {
@@ -672,7 +702,7 @@
         specialBlocksGroup.add(wrapper);
       });
 
-      // Meşaleler + Gerçek PointLight Aydınlatması (Performans için en yakın 14 meşalede aktif PointLight)
+      // Meşaleler + PointLight
       const torchList = Object.values(torchesMap);
       torchList.forEach((t, idx) => {
         const g = new THREE.Group();
@@ -700,6 +730,44 @@
         t.meshGroup = g;
         specialBlocksGroup.add(g);
       });
+
+      // Bağlantılı 3D Ahşap Çitler & Altın Sarısı Buğday Ekinleri
+      for (let x = 0; x < WX; x++) {
+        for (let y = 1; y < WY; y++) {
+          for (let z = 0; z < WZ; z++) {
+            const bid = getBlock(x, y, z);
+            if (bid === ITEM.FENCE) {
+              const fg = new THREE.Group();
+              fg.position.set(x + 0.5, y + 0.5, z + 0.5);
+              fg.add(new THREE.Mesh(fencePostGeo, fenceMat));
+
+              const addRails = (geo, ox, oz) => {
+                const rTop = new THREE.Mesh(geo, fenceMat);
+                rTop.position.set(ox, 0.26, oz);
+                const rBot = new THREE.Mesh(geo, fenceMat);
+                rBot.position.set(ox, -0.1, oz);
+                fg.add(rTop, rBot);
+              };
+
+              if (canFenceConnect(x + 1, y, z)) addRails(fenceRailXGeo, 0.25, 0);
+              if (canFenceConnect(x - 1, y, z)) addRails(fenceRailXGeo, -0.25, 0);
+              if (canFenceConnect(x, y, z + 1)) addRails(fenceRailZGeo, 0, 0.25);
+              if (canFenceConnect(x, y, z - 1)) addRails(fenceRailZGeo, 0, -0.25);
+
+              specialBlocksGroup.add(fg);
+            } else if (bid === ITEM.WHEAT_CROP) {
+              const wg = new THREE.Group();
+              wg.position.set(x + 0.5, y + 0.36, z + 0.5);
+              [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]].forEach(([sx, sz]) => {
+                const st = new THREE.Mesh(wheatStalkGeo, wheatMat);
+                st.position.set(sx, 0, sz);
+                wg.add(st);
+              });
+              specialBlocksGroup.add(wg);
+            }
+          }
+        }
+      }
     }
 
     // ==================== YÜZ GİZLEMELİ (FACE-CULLED) CHUNK SİSTEMİ ====================
@@ -739,7 +807,7 @@
     ];
 
     function isOpaqueFullCube(id) {
-      if (id === 0 || id === ITEM.WATER || id === ITEM.TORCH) return false;
+      if (id === 0 || id === ITEM.WATER || id === ITEM.GLASS || id === ITEM.TORCH || id === ITEM.FENCE || id === ITEM.WHEAT_CROP) return false;
       if (id === ITEM.BED_FOOT || id === ITEM.BED_HEAD) return false;
       if (id === ITEM.DOOR_LOWER || id === ITEM.DOOR_UPPER) return false;
       return true;
@@ -776,6 +844,8 @@
             if (!meta || !meta.isBlock || meta.customMesh) continue;
 
             const isWater = id === ITEM.WATER;
+            const isGlass = id === ITEM.GLASS;
+            const isTrans = isWater || isGlass;
             const isBed = meta.halfBlock;
             const topHeight = isBed ? 0.56 : 1.0;
 
@@ -783,7 +853,9 @@
               const nid = getBlock(x + f.dir[0], y + f.dir[1], z + f.dir[2]);
 
               if (isWater) {
-                if (nid !== 0 && nid !== ITEM.TORCH) continue;
+                if (nid !== 0 && nid !== ITEM.TORCH && nid !== ITEM.WHEAT_CROP) continue;
+              } else if (isGlass) {
+                if (nid === ITEM.GLASS || isOpaqueFullCube(nid)) continue;
               } else if (!isBed) {
                 if (isOpaqueFullCube(nid)) continue;
               }
@@ -795,8 +867,8 @@
               // Meşale yakınındaki blokları ekstra aydınlat
               const torchBoost = nearTorch(x + 0.5, y + 0.5, z + 0.5, 6.5) ? 1.18 : 1.0;
 
-              if (isWater) {
-                const yOff = f.face === "top" ? -0.12 : 0;
+              if (isTrans) {
+                const yOff = isWater && f.face === "top" ? -0.12 : 0;
                 for (let c = 0; c < 4; c++) {
                   const [cxp, cyp, czp, u, v] = f.corners[c];
                   wPos.push(x + cxp, y + cyp + yOff, z + czp);
@@ -893,9 +965,9 @@
         }
       }
 
-      // Doğal Basamaklı Maden Kanyonu (Oyuncunun maden cevherlerine kolayca inebilmesi için!)
-      const caveStartX = Math.floor(WX / 2) - 10;
-      const caveZ = Math.floor(WZ / 2) - 7;
+      // Doğal Basamaklı Maden Kanyonu (Köyün batı yamacında, x=10..20, z=20)
+      const caveStartX = 10;
+      const caveZ = 20;
       for (let step = 0; step < 11; step++) {
         const cx = caveStartX + step;
         const floorY = Math.max(2, 12 - step);
@@ -906,7 +978,6 @@
             }
           }
         }
-        // Kanyon duvarlarına görünür Demir, Altın ve Elmas damarları serpiştir
         if (step >= 4 && floorY >= 2) {
           setBlockRaw(caveStartX + step, floorY, caveZ - 2, step >= 8 ? ITEM.DIAMOND_ORE : step >= 6 ? ITEM.GOLD_ORE : ITEM.IRON_ORE);
           setBlockRaw(caveStartX + step, floorY + 1, caveZ + 2, step >= 9 ? ITEM.EMERALD_ORE : step >= 6 ? ITEM.GOLD_ORE : ITEM.COAL_ORE);
@@ -917,7 +988,8 @@
         for (let z = 4; z < WZ - 4; z += 5) {
           const tx = x + Math.floor(rnd() * 3) - 1;
           const tz = z + Math.floor(rnd() * 3) - 1;
-          if (Math.hypot(tx - WX / 2, tz - WZ / 2) < 4.5) continue;
+          // Köy platosunun (21..46, 22..46) içine rastgele ağaç dikme
+          if (tx >= 21 && tx <= 46 && tz >= 22 && tz <= 46) continue;
           if (rnd() > 0.58) continue;
 
           let gy = WY - 2;
@@ -940,6 +1012,177 @@
       }
 
       chunks.forEach((c) => { c.dirty = true; });
+    }
+
+    // ==================== 3D KÖY MİMARİSİ (EVLER, ÇİTLİ AĞIL, BUĞDAY TARLASI, KUYU VE SANDIKLAR) ====================
+    function buildVillageStructures() {
+      const baseY = 11;
+      const centerX = 33;
+      const centerZ = 34;
+
+      // 1. Köy Platosunu Düzleştir (x=22..45, z=23..46)
+      for (let x = 22; x <= 45; x++) {
+        for (let z = 23; z <= 46; z++) {
+          for (let y = 1; y <= baseY - 1; y++) {
+            setBlockRaw(x, y, z, y <= baseY - 3 ? ITEM.STONE : ITEM.DIRT);
+          }
+          setBlockRaw(x, baseY, z, ITEM.GRASS);
+          for (let y = baseY + 1; y < WY - 1; y++) {
+            setBlockRaw(x, y, z, 0);
+          }
+        }
+      }
+
+      // 2. Kırıktaş Köy Yolları
+      for (let x = 25; x <= 42; x++) {
+        setBlockRaw(x, baseY, 31, ITEM.COBBLESTONE);
+        setBlockRaw(x, baseY, 32, ITEM.COBBLESTONE);
+        setBlockRaw(x, baseY, 36, ITEM.COBBLESTONE);
+        setBlockRaw(x, baseY, 37, ITEM.COBBLESTONE);
+      }
+      for (let z = 29; z <= 45; z++) {
+        setBlockRaw(32, baseY, z, ITEM.COBBLESTONE);
+        setBlockRaw(33, baseY, z, ITEM.COBBLESTONE);
+        setBlockRaw(34, baseY, z, ITEM.COBBLESTONE);
+      }
+
+      // 3. Köy Meydanı Kuyusu & Sokak Meşaleleri
+      for (let kx = 32; kx <= 34; kx++) {
+        for (let kz = 33; kz <= 35; kz++) {
+          setBlockRaw(kx, baseY + 1, kz, ITEM.COBBLESTONE);
+          setBlockRaw(kx, baseY + 4, kz, ITEM.PLANKS);
+        }
+      }
+      setBlockRaw(33, baseY, 34, ITEM.COBBLESTONE);
+      setBlockRaw(33, baseY + 1, 34, ITEM.WATER);
+      [[32, 33], [34, 33], [32, 35], [34, 35]].forEach(([px, pz]) => {
+        setBlockRaw(px, baseY + 2, pz, ITEM.FENCE);
+        setBlockRaw(px, baseY + 3, pz, ITEM.FENCE);
+      });
+
+      const addVillageTorch = (tx, ty, tz) => {
+        setBlockRaw(tx, ty, tz, ITEM.TORCH);
+        torchesMap[`${tx},${ty},${tz}`] = { x: tx, y: ty, z: tz, nx: 0, ny: 1, nz: 0 };
+      };
+      addVillageTorch(31, baseY + 1, 32);
+      addVillageTorch(35, baseY + 1, 32);
+      addVillageTorch(31, baseY + 1, 37);
+      addVillageTorch(35, baseY + 1, 37);
+
+      // Ev İnşa Yardımcısı (x0..x1, z0..z1, kapısı Güney z=z1 ortasında)
+      function buildHouse(x0, z0, x1, z1, wallBlock) {
+        const doorX = Math.floor((x0 + x1) / 2);
+        for (let x = x0; x <= x1; x++) {
+          for (let z = z0; z <= z1; z++) {
+            setBlockRaw(x, baseY, z, ITEM.PLANKS);
+            const isCorner = (x === x0 || x === x1) && (z === z0 || z === z1);
+            const isEdge = x === x0 || x === x1 || z === z0 || z === z1;
+
+            for (let y = baseY + 1; y <= baseY + 3; y++) {
+              if (x === doorX && z === z1 && (y === baseY + 1 || y === baseY + 2)) continue;
+              if (isCorner) {
+                setBlockRaw(x, y, z, ITEM.OAK_LOG);
+              } else if (isEdge) {
+                const isWindow =
+                  y === baseY + 2 &&
+                  ((z === z0 && x === doorX) || ((x === x0 || x === x1) && z === Math.floor((z0 + z1) / 2)));
+                setBlockRaw(x, y, z, isWindow ? ITEM.GLASS : wallBlock);
+              }
+            }
+          }
+        }
+
+        // Basamaklı Çatı
+        for (let x = x0 - 1; x <= x1 + 1; x++) {
+          for (let z = z0 - 1; z <= z1 + 1; z++) {
+            setBlockRaw(x, baseY + 4, z, ITEM.PLANKS);
+          }
+        }
+        for (let x = x0; x <= x1; x++) {
+          for (let z = z0; z <= z1; z++) {
+            setBlockRaw(x, baseY + 5, z, ITEM.OAK_LOG);
+          }
+        }
+
+        // Kapı Ekle
+        doorsMap[`${doorX},${baseY + 1},${z1}`] = { x: doorX, y: baseY + 1, z: z1, facing: 0, open: false };
+        setBlockRaw(doorX, baseY + 1, z1, ITEM.DOOR_LOWER);
+        setBlockRaw(doorX, baseY + 2, z1, ITEM.DOOR_UPPER);
+        addVillageTorch(doorX - 1, baseY + 2, z1 + 1);
+      }
+
+      // 4. Ev 1: Kuzeybatı Ahşap Çiftçi Evi (Yatak + Çalışma Masası + Hediye Sandığı)
+      buildHouse(24, 24, 29, 29, ITEM.PLANKS);
+      const bFoot = `${25},${baseY + 1},${26}`;
+      const bHead = `${25},${baseY + 1},${25}`;
+      bedsMap[bFoot] = { partnerKey: bHead, isHead: false };
+      bedsMap[bHead] = { partnerKey: bFoot, isHead: true };
+      setBlockRaw(25, baseY + 1, 26, ITEM.BED_FOOT);
+      setBlockRaw(25, baseY + 1, 25, ITEM.BED_HEAD);
+      setBlockRaw(28, baseY + 1, 25, ITEM.CRAFTING_TABLE);
+      setBlockRaw(28, baseY + 1, 26, ITEM.CHEST);
+      const chest1 = Array.from({ length: 27 }, () => null);
+      chest1[0] = { id: ITEM.WHEAT, count: 12 };
+      chest1[1] = { id: ITEM.EMERALD, count: 5 };
+      chest1[2] = { id: ITEM.BREAD, count: 5 };
+      chest1[3] = { id: ITEM.GOLDEN_APPLE, count: 1 };
+      chestsData[`28,${baseY + 1},26`] = chest1;
+
+      // 5. Ev 2: Kuzeydoğu Taş Demirci Evi (Fırın + Çalışma Masası + Demir/Altın Sandığı)
+      buildHouse(38, 24, 43, 29, ITEM.COBBLESTONE);
+      setBlockRaw(39, baseY + 1, 25, ITEM.FURNACE);
+      setBlockRaw(40, baseY + 1, 25, ITEM.CRAFTING_TABLE);
+      setBlockRaw(42, baseY + 1, 25, ITEM.IRON_BLOCK);
+      setBlockRaw(42, baseY + 1, 26, ITEM.CHEST);
+      const chest2 = Array.from({ length: 27 }, () => null);
+      chest2[0] = { id: ITEM.IRON_INGOT, count: 4 };
+      chest2[1] = { id: ITEM.GOLD_INGOT, count: 4 };
+      chest2[2] = { id: ITEM.COAL, count: 8 };
+      chest2[3] = { id: ITEM.IRON_SWORD, count: 1 };
+      chestsData[`42,${baseY + 1},26`] = chest2;
+
+      // 6. Güneybatı Çitli Hayvan Çiftliği (Ağıl: x=24..30, z=38..44)
+      for (let x = 24; x <= 30; x++) {
+        for (let z = 38; z <= 44; z++) {
+          const isBorder = x === 24 || x === 30 || z === 38 || z === 44;
+          if (!isBorder) continue;
+          if (x === 27 && z === 38) {
+            // Ağıl Giriş Kapısı
+            doorsMap[`27,${baseY + 1},38`] = { x: 27, y: baseY + 1, z: 38, facing: 2, open: false };
+            setBlockRaw(27, baseY + 1, 38, ITEM.DOOR_LOWER);
+            setBlockRaw(27, baseY + 2, 38, ITEM.DOOR_UPPER);
+          } else {
+            setBlockRaw(x, baseY + 1, z, ITEM.FENCE);
+          }
+        }
+      }
+      addVillageTorch(24, baseY + 2, 38);
+      addVillageTorch(30, baseY + 2, 38);
+
+      // 7. Güneydoğu Sulamalı Buğday Tarlası (x=37..43, z=38..44)
+      for (let x = 37; x <= 43; x++) {
+        for (let z = 38; z <= 44; z++) {
+          const isRim = x === 37 || x === 43 || z === 38 || z === 44;
+          if (isRim) {
+            setBlockRaw(x, baseY, z, ITEM.OAK_LOG);
+          } else if (x === 40) {
+            setBlockRaw(x, baseY, z, ITEM.WATER);
+          } else {
+            setBlockRaw(x, baseY, z, ITEM.DIRT);
+            setBlockRaw(x, baseY + 1, z, ITEM.WHEAT_CROP);
+          }
+        }
+      }
+      addVillageTorch(37, baseY + 1, 38);
+      addVillageTorch(43, baseY + 1, 38);
+
+      chunks.forEach((c) => { c.dirty = true; });
+      return {
+        baseY,
+        centerX,
+        centerZ,
+        penBounds: { minX: 25.25, maxX: 29.75, minZ: 39.25, maxZ: 43.75 }
+      };
     }
 
     // ==================== PARÇACIK & ENTITY YÖNETİCİSİ ====================
@@ -1170,31 +1413,34 @@
       invSlots = Array.from({ length: 36 }, () => null);
       if (diffKey === "creative") {
         const hot = [
-          ITEM.DIAMOND_SWORD, ITEM.DIAMOND_PICKAXE, ITEM.GOLD_BLOCK, ITEM.DIAMOND_BLOCK,
-          ITEM.TORCH, ITEM.BED_ITEM, ITEM.DOOR_ITEM, ITEM.CHEST, ITEM.GOLDEN_APPLE
+          ITEM.DIAMOND_SWORD, ITEM.DIAMOND_PICKAXE, ITEM.WHEAT, ITEM.EMERALD,
+          ITEM.FENCE, ITEM.TORCH, ITEM.BED_ITEM, ITEM.DOOR_ITEM, ITEM.GOLDEN_APPLE
         ];
         hot.forEach((id, i) => { invSlots[i] = { id, count: isStackableItem(id) ? 64 : 1 }; });
         invSlots[9] = { id: ITEM.DIAMOND_ARMOR, count: 1 };
-        invSlots[10] = { id: ITEM.IRON_BLOCK, count: 64 };
-        invSlots[11] = { id: ITEM.DIAMOND_ORE, count: 64 };
-        invSlots[12] = { id: ITEM.GOLD_ORE, count: 64 };
-        invSlots[13] = { id: ITEM.IRON_ORE, count: 64 };
+        invSlots[10] = { id: ITEM.GOLD_BLOCK, count: 64 };
+        invSlots[11] = { id: ITEM.DIAMOND_BLOCK, count: 64 };
+        invSlots[12] = { id: ITEM.GLASS, count: 64 };
+        invSlots[13] = { id: ITEM.BREAD, count: 64 };
         invSlots[14] = { id: ITEM.EMERALD_ORE, count: 64 };
         invSlots[15] = { id: ITEM.CRAFTING_TABLE, count: 64 };
         invSlots[16] = { id: ITEM.FURNACE, count: 64 };
-        invSlots[17] = { id: ITEM.GRASS, count: 64 };
+        invSlots[17] = { id: ITEM.CHEST, count: 64 };
         invSlots[18] = { id: ITEM.PLANKS, count: 64 };
       } else if (diffKey === "survival_easy") {
         invSlots[0] = { id: ITEM.WOOD_SWORD, count: 1 };
         invSlots[1] = { id: ITEM.STONE_PICKAXE, count: 1 };
-        invSlots[2] = { id: ITEM.OAK_LOG, count: 5 };
-        invSlots[3] = { id: ITEM.WOOL, count: 3 };
-        invSlots[4] = { id: ITEM.TORCH, count: 8 };
-        invSlots[5] = { id: ITEM.COOKED_MEAT, count: 5 };
+        invSlots[2] = { id: ITEM.WHEAT, count: 8 };
+        invSlots[3] = { id: ITEM.EMERALD, count: 4 };
+        invSlots[4] = { id: ITEM.OAK_LOG, count: 5 };
+        invSlots[5] = { id: ITEM.TORCH, count: 8 };
+        invSlots[6] = { id: ITEM.BREAD, count: 5 };
       } else if (diffKey === "survival_normal") {
-        invSlots[0] = { id: ITEM.OAK_LOG, count: 2 };
-        invSlots[1] = { id: ITEM.TORCH, count: 4 };
-        invSlots[2] = { id: ITEM.COOKED_MEAT, count: 3 };
+        invSlots[0] = { id: ITEM.OAK_LOG, count: 3 };
+        invSlots[1] = { id: ITEM.WHEAT, count: 6 };
+        invSlots[2] = { id: ITEM.EMERALD, count: 3 };
+        invSlots[3] = { id: ITEM.TORCH, count: 4 };
+        invSlots[4] = { id: ITEM.BREAD, count: 3 };
       }
       renderHotbarUI();
       refreshViewmodelMesh();
@@ -1295,15 +1541,43 @@
       refreshViewmodelMesh();
     }
 
+    const VILLAGER_TRADES = {
+      farmer: [
+        { giveId: ITEM.WHEAT, giveCnt: 5, getId: ITEM.EMERALD, getCnt: 2, label: "5 Buğday ➔ 2 💚 Zümrüt" },
+        { giveId: ITEM.OAK_LOG, giveCnt: 5, getId: ITEM.EMERALD, getCnt: 2, label: "5 Odun Kütüğü ➔ 2 💚 Zümrüt" },
+        { giveId: ITEM.EMERALD, giveCnt: 1, getId: ITEM.BREAD, getCnt: 4, label: "1 💚 Zümrüt ➔ 4 🍞 Ekmek" },
+        { giveId: ITEM.EMERALD, giveCnt: 1, getId: ITEM.WHEAT, getCnt: 6, label: "1 💚 Zümrüt ➔ 6 🌾 Buğday (Yem)" },
+        { giveId: ITEM.EMERALD, giveCnt: 3, getId: ITEM.GOLDEN_APPLE, getCnt: 1, label: "3 💚 Zümrüt ➔ 🌟 Altın Elma" }
+      ],
+      blacksmith: [
+        { giveId: ITEM.COBBLESTONE, giveCnt: 10, getId: ITEM.EMERALD, getCnt: 1, label: "10 Kırıktaş ➔ 1 💚 Zümrüt" },
+        { giveId: ITEM.COAL, giveCnt: 3, getId: ITEM.EMERALD, getCnt: 1, label: "3 Kömür ➔ 1 💚 Zümrüt" },
+        { giveId: ITEM.IRON_INGOT, giveCnt: 2, getId: ITEM.EMERALD, getCnt: 2, label: "2 Demir Külçesi ➔ 2 💚 Zümrüt" },
+        { giveId: ITEM.EMERALD, giveCnt: 3, getId: ITEM.IRON_SWORD, getCnt: 1, label: "3 💚 Zümrüt ➔ 🔩 Demir Kılıç" },
+        { giveId: ITEM.EMERALD, giveCnt: 4, getId: ITEM.IRON_ARMOR, getCnt: 1, label: "4 💚 Zümrüt ➔ 🛡️ Demir Zırh" },
+        { giveId: ITEM.EMERALD, giveCnt: 6, getId: ITEM.DIAMOND_PICKAXE, getCnt: 1, label: "6 💚 Zümrüt ➔ 💎 Elmas Kazma" },
+        { giveId: ITEM.EMERALD, giveCnt: 7, getId: ITEM.DIAMOND_SWORD, getCnt: 1, label: "7 💚 Zümrüt ➔ 💎 Elmas Kılıç" }
+      ],
+      merchant: [
+        { giveId: ITEM.ROTTEN_FLESH, giveCnt: 3, getId: ITEM.EMERALD, getCnt: 1, label: "3 Çürük Et ➔ 1 💚 Zümrüt" },
+        { giveId: ITEM.GOLD_INGOT, giveCnt: 2, getId: ITEM.EMERALD, getCnt: 3, label: "2 Altın Külçesi ➔ 3 💚 Zümrüt" },
+        { giveId: ITEM.EMERALD, giveCnt: 1, getId: ITEM.TORCH, getCnt: 8, label: "1 💚 Zümrüt ➔ 8 🔥 Meşale" },
+        { giveId: ITEM.EMERALD, giveCnt: 2, getId: ITEM.BED_ITEM, getCnt: 1, label: "2 💚 Zümrüt ➔ 🛏️ Yatak" },
+        { giveId: ITEM.EMERALD, giveCnt: 8, getId: ITEM.DIAMOND_ARMOR, getCnt: 1, label: "8 💚 Zümrüt ➔ 💎 Elmas Zırh" }
+      ]
+    };
+
     function renderCraftModalUI() {
       const isCraft2 = modalMode === "craft2";
       const isCraft3 = modalMode === "craft3";
       const isChest = modalMode === "chest";
       const isFurnace = modalMode === "furnace";
+      const isTrade = modalMode === "trade";
 
       craftPanel.style.display = isCraft2 || isCraft3 ? "flex" : "none";
       chestPanel.style.display = isChest ? "block" : "none";
       furnacePanel.style.display = isFurnace ? "block" : "none";
+      tradePanel.style.display = isTrade ? "block" : "none";
       rightBookCol.style.display = isCraft2 || isCraft3 ? "block" : "none";
       invLayout.style.gridTemplateColumns = isCraft2 || isCraft3 ? "1.25fr 0.95fr" : "1fr";
 
@@ -1311,6 +1585,7 @@
       else if (isCraft3) craftTitle.textContent = "🛠️ Çalışma Masası — 3x3 Üretim";
       else if (isChest) craftTitle.textContent = "📦 Sandık Eşya Deposu";
       else if (isFurnace) craftTitle.textContent = "🔥 Taş Fırın (Pişirme & Eritme)";
+      else if (isTrade) craftTitle.textContent = `🤝 Köylü Pazarı — ${activeVillagerInfo?.title?.replace(" (Sağ Tık)", "") || "Köylü"}`;
 
       if (isCraft2 || isCraft3) {
         const gSize = isCraft3 ? 3 : 2;
@@ -1407,6 +1682,12 @@
             inId: ITEM.OAK_LOG, inCnt: 1,
             fuelIds: [ITEM.PLANKS, ITEM.STICK],
             outId: ITEM.COAL, outCnt: 2
+          },
+          {
+            title: "🪟 Kumu Erit → Cam Blok (Pencere Camı)",
+            inId: ITEM.SAND, inCnt: 1,
+            fuelIds: [ITEM.COAL, ITEM.OAK_LOG, ITEM.PLANKS],
+            outId: ITEM.GLASS, outCnt: 1
           }
         ];
 
@@ -1436,6 +1717,49 @@
             renderCraftModalUI();
           });
           furnaceActionsEl.appendChild(line);
+        });
+      }
+
+      if (isTrade && activeVillagerInfo) {
+        const prof = activeVillagerInfo.profession || "farmer";
+        const offers = VILLAGER_TRADES[prof] || VILLAGER_TRADES.farmer;
+        traderHeadingEl.textContent = `🤝 ${activeVillagerInfo.title?.replace(" (Sağ Tık)", "") || "Köylü"} — Teklifler`;
+        emeraldCountBadge.textContent = `💚 Zümrüt: ${countItemInInv(ITEM.EMERALD)}`;
+
+        tradeListEl.innerHTML = "";
+        offers.forEach((of) => {
+          const haveCnt = countItemInInv(of.giveId);
+          const canBuy = DIFFICULTIES[difficultyId].creative || haveCnt >= of.giveCnt;
+
+          const row = document.createElement("div");
+          row.className = "mc-recipe-item";
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <img src="${iconUrls[of.giveId]}" alt="" />
+              <span style="font-size:0.74rem;color:#cbd5e1;">x${of.giveCnt}</span>
+              <span style="color:#4ade80;font-weight:800;">➔</span>
+              <img src="${iconUrls[of.getId]}" alt="" />
+              <span style="font-size:0.78rem;font-weight:700;color:#f8fafc;">${of.label}</span>
+            </div>
+            <button type="button" class="mc-btn ${canBuy ? "mc-btn-green" : ""}" ${canBuy ? "" : "disabled"} style="opacity:${canBuy ? 1 : 0.42};flex-shrink:0;">
+              🤝 Takas Et
+            </button>
+          `;
+          row.querySelector("button").addEventListener("click", () => {
+            if (!canBuy) return;
+            if (!DIFFICULTIES[difficultyId].creative) {
+              consumeFromInventory(of.giveId, of.giveCnt);
+            }
+            addItemToInventory(of.getId, of.getCnt);
+            playMcSound("villager");
+            playMcSound("craft");
+            score += 25;
+            onScore(score);
+            if (window.BoyzxinProgression) window.BoyzxinProgression.addXP(15);
+            showNote(`🤝 Ticaret başarılı: ${ITEMS_META[of.getId]?.name} (+${of.getCnt})`);
+            renderCraftModalUI();
+          });
+          tradeListEl.appendChild(row);
         });
       }
 
@@ -1682,6 +2006,12 @@
         setBlockWithEdit(bx, by, bz, 0);
         delete torchesMap[key];
         rebuildSpecialMeshes();
+      } else if (id === ITEM.FENCE || id === ITEM.WHEAT_CROP) {
+        setBlockWithEdit(bx, by, bz, 0);
+        rebuildSpecialMeshes();
+        if (id === ITEM.WHEAT_CROP && !DIFFICULTIES[difficultyId].creative) {
+          addItemToInventory(ITEM.WHEAT, 1); // Ekstra 1 Buğday (toplam 2 Buğday verir!)
+        }
       } else if (id === ITEM.CHEST) {
         const stored = chestsData[key];
         if (Array.isArray(stored)) {
@@ -1788,6 +2118,39 @@
     }
 
     function handleRightClickAction() {
+      // 0. Önce Köylü NPC (Ticaret) veya Koyun/İnek (Buğday ile Besleme) Kontrolü!
+      const lookDir = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation).normalize();
+      const curSlot = invSlots[selectedHotbar];
+      const curItemId = curSlot && curSlot.count > 0 ? curSlot.id : 0;
+      const entityAct = entities.tryPlayerInteractEntity(camera.position, lookDir, curItemId);
+
+      if (entityAct) {
+        if (entityAct.action === "trade") {
+          activeVillagerInfo = entityAct;
+          openModalMode("trade");
+          return;
+        }
+        if (entityAct.action === "fed") {
+          triggerSwing();
+          if (!DIFFICULTIES[difficultyId].creative && curSlot) {
+            curSlot.count--;
+            if (curSlot.count <= 0) invSlots[selectedHotbar] = null;
+          }
+          const pts = entityAct.spawnedBaby ? 40 : 18;
+          score += pts;
+          onScore(score);
+          if (window.BoyzxinProgression) window.BoyzxinProgression.addXP(entityAct.spawnedBaby ? 25 : 10);
+          renderHotbarUI();
+          refreshViewmodelMesh();
+          showNote(
+            entityAct.spawnedBaby
+              ? `💕 Harika! Yavru ${entityAct.mobType === "cow" ? "buzağı" : "kuzu"} dünyaya geldi! (+${pts} Skor)`
+              : "💕 Hayvan beslendi! (Bir kez daha veya eşini beslerseniz yavru doğar)"
+          );
+          return;
+        }
+      }
+
       const hit = raycastTargetBlock();
 
       // 1. Önce Etkileşimli Blok Kontrolü (Shift basılı değilse)
@@ -1947,6 +2310,9 @@
       }
 
       setBlockWithEdit(tx, ty, tz, slot.id);
+      if (slot.id === ITEM.FENCE || getBlock(tx + 1, ty, tz) === ITEM.FENCE || getBlock(tx - 1, ty, tz) === ITEM.FENCE || getBlock(tx, ty, tz + 1) === ITEM.FENCE || getBlock(tx, ty, tz - 1) === ITEM.FENCE) {
+        rebuildSpecialMeshes();
+      }
       playMcSound("place", meta.soundMat || "stone");
       triggerSwing();
 
@@ -2037,6 +2403,7 @@
       selectedHotbar = Number.isFinite(data.selectedHotbar) ? data.selectedHotbar : 0;
 
       generateWorldTerrain(worldSeed);
+      lastVillageInfo = buildVillageStructures();
       editsMap = {};
       if (data.edits && typeof data.edits === "object") {
         Object.entries(data.edits).forEach(([k, val]) => {
@@ -2048,10 +2415,10 @@
         });
       }
 
-      doorsMap = data.doors && typeof data.doors === "object" ? { ...data.doors } : {};
-      torchesMap = data.torches && typeof data.torches === "object" ? { ...data.torches } : {};
-      bedsMap = data.beds && typeof data.beds === "object" ? { ...data.beds } : {};
-      chestsData = data.chests && typeof data.chests === "object" ? { ...data.chests } : {};
+      if (data.doors && typeof data.doors === "object") doorsMap = { ...doorsMap, ...data.doors };
+      if (data.torches && typeof data.torches === "object") torchesMap = { ...torchesMap, ...data.torches };
+      if (data.beds && typeof data.beds === "object") bedsMap = { ...bedsMap, ...data.beds };
+      if (data.chests && typeof data.chests === "object") chestsData = { ...chestsData, ...data.chests };
       rebuildSpecialMeshes();
       chunks.forEach((c) => { c.dirty = true; });
 
@@ -2070,6 +2437,7 @@
         player.flying = Boolean(data.player.flying) && DIFFICULTIES[difficultyId].creative;
       }
       spawnPoint = data.spawnPoint || { x: player.x, y: player.y, z: player.z };
+      entities.populateVillageEntities(lastVillageInfo);
       entities.spawnInitialSheep(player);
 
       onScore(score);
@@ -2096,26 +2464,22 @@
       hunger = 20;
       equippedArmorId = 0;
       generateWorldTerrain(worldSeed);
+      lastVillageInfo = buildVillageStructures();
+      rebuildSpecialMeshes();
       setupStarterInventory(difficultyId);
 
-      let sx = Math.floor(WX / 2) + 0.5;
-      let sz = Math.floor(WZ / 2) + 0.5;
-      for (let r = 0; r < 16; r++) {
-        const tx = Math.floor(WX / 2) + r;
-        const tz = Math.floor(WZ / 2);
-        const sy = findSafeSpawnY(tx, tz);
-        if (sy > WATER_LEVEL + 1.5) {
-          sx = tx + 0.5; sz = tz + 0.5; break;
-        }
-      }
-      player.x = sx;
-      player.z = sz;
-      player.y = findSafeSpawnY(sx, sz);
+      // Oyuncuyu doğrudan Köy Giriş Yolunda, Evlere, Kuyuya, Ağıla ve Tarlaya Bakacak Şekilde Doğur!
+      player.x = 33.5;
+      player.z = 43.5;
+      player.y = lastVillageInfo.baseY + 1.05;
+      player.yaw = 0.0;
+      player.pitch = -0.06;
       player.vx = 0; player.vy = 0; player.vz = 0;
       player.knockVx = 0; player.knockVz = 0;
       player.flying = false;
       spawnPoint = { x: player.x, y: player.y, z: player.z };
 
+      entities.populateVillageEntities(lastVillageInfo);
       entities.spawnInitialSheep(player);
 
       onScore(0);
@@ -2501,7 +2865,9 @@
           walkBobPhase *= 0.88;
         }
 
-        // Zombi, Koyun ve Yere Atılan 3D Eşyaları Güncelle
+        // Zombi, Koyun, İnek, Köylü NPC ve Yere Atılan 3D Eşyaları Güncelle
+        const heldNow = invSlots[selectedHotbar];
+        player.holdingFeed = Boolean(heldNow && heldNow.count > 0 && (heldNow.id === ITEM.WHEAT || heldNow.id === ITEM.LEAVES));
         entities.update(dt, player, isNightTime(), DIFFICULTIES[difficultyId]);
       }
 
@@ -2676,6 +3042,14 @@
         torchStickMat.dispose();
         torchFlameGeo.dispose();
         torchFlameMat.dispose();
+        fencePostGeo.dispose();
+        fenceRailXGeo.dispose();
+        fenceRailZGeo.dispose();
+        fenceMat.dispose();
+        wheatStalkGeo.dispose();
+        wheatMat.dispose();
+        solidMat.dispose();
+        waterMat.dispose();
         sharedParticleGeo.dispose();
         highlightGeo.dispose();
         atlasTexture.dispose();

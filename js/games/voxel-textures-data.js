@@ -29,6 +29,9 @@
     IRON_BLOCK: 25,
     GOLD_BLOCK: 26,
     DIAMOND_BLOCK: 27,
+    GLASS: 28,
+    FENCE: 29,
+    WHEAT_CROP: 30,
 
     // Üretilen Eşyalar, Aletler, Silahlar, Zırhlar ve Yiyecekler
     STICK: 101,
@@ -69,12 +72,14 @@
     DIAMOND_AXE: 132,
     DIAMOND_SHOVEL: 133,
     DIAMOND_SWORD: 134,
-    DIAMOND_ARMOR: 135
+    DIAMOND_ARMOR: 135,
+    WHEAT: 136,
+    BREAD: 137
   };
 
-  // Atlas Karoları (Her biri 16x16 piksel, toplam 31 karo):
-  // 24:IronOre, 25:GoldOre, 26:DiamondOre, 27:EmeraldOre, 28:IronBlock, 29:GoldBlock, 30:DiamondBlock
-  const TILE_COUNT = 31;
+  // Atlas Karoları (Her biri 16x16 piksel, toplam 32 karo):
+  // 24:IronOre, 25:GoldOre, 26:DiamondOre, 27:EmeraldOre, 28:IronBlock, 29:GoldBlock, 30:DiamondBlock, 31:Glass
+  const TILE_COUNT = 32;
 
   const ITEMS_META = {
     [ITEM.GRASS]: {
@@ -212,6 +217,21 @@
       prefTool: "pickaxe", dropId: ITEM.DIAMOND_BLOCK, soundMat: "stone",
       faces: { top: 30, bottom: 30, side: 30 }
     },
+    [ITEM.GLASS]: {
+      id: ITEM.GLASS, name: "Cam Blok", isBlock: true, transparent: true, hardness: 0.35,
+      prefTool: "any", dropId: ITEM.GLASS, soundMat: "stone",
+      faces: { top: 31, bottom: 31, side: 31 }
+    },
+    [ITEM.FENCE]: {
+      id: ITEM.FENCE, name: "Ahşap Çit", isBlock: true, customMesh: true, isFence: true,
+      hardness: 0.9, prefTool: "axe", dropId: ITEM.FENCE, soundMat: "wood",
+      faces: { top: 7, bottom: 7, side: 7 }
+    },
+    [ITEM.WHEAT_CROP]: {
+      id: ITEM.WHEAT_CROP, name: "Buğday Ekini", isBlock: true, nonSolid: true, customMesh: true,
+      hardness: 0.08, prefTool: "any", dropId: ITEM.WHEAT, soundMat: "grass",
+      faces: { top: 0, bottom: 0, side: 0 }
+    },
 
     // Aletler, Silahlar ve Eşyalar
     [ITEM.STICK]: { id: ITEM.STICK, name: "Çubuk", isBlock: false, stackable: true, attackDmg: 2 },
@@ -254,7 +274,9 @@
     [ITEM.DIAMOND_AXE]: { id: ITEM.DIAMOND_AXE, name: "💎 Elmas Balta", isBlock: false, toolType: "axe", speedMult: 12.0, attackDmg: 10.5 },
     [ITEM.DIAMOND_SHOVEL]: { id: ITEM.DIAMOND_SHOVEL, name: "💎 Elmas Kürek", isBlock: false, toolType: "shovel", speedMult: 12.5, attackDmg: 6.5 },
     [ITEM.DIAMOND_SWORD]: { id: ITEM.DIAMOND_SWORD, name: "💎 Elmas Kılıç", isBlock: false, toolType: "sword", speedMult: 2.0, attackDmg: 15.0 },
-    [ITEM.DIAMOND_ARMOR]: { id: ITEM.DIAMOND_ARMOR, name: "💎 Elmas Zırh (Sağ Tık: Kuşan)", isBlock: false, armorReduction: 0.72, armorTier: "Elmas Zırh" }
+    [ITEM.DIAMOND_ARMOR]: { id: ITEM.DIAMOND_ARMOR, name: "💎 Elmas Zırh (Sağ Tık: Kuşan)", isBlock: false, armorReduction: 0.72, armorTier: "Elmas Zırh" },
+    [ITEM.WHEAT]: { id: ITEM.WHEAT, name: "🌾 Buğday (Hayvanlara Sağ Tık: Besle)", isBlock: false, stackable: true, isAnimalFeed: true, attackDmg: 1.5 },
+    [ITEM.BREAD]: { id: ITEM.BREAD, name: "🍞 Ekmek (Sağ Tık: Ye)", isBlock: false, stackable: true, foodRestore: 6, healRestore: 2 }
   };
 
   function isStackableItem(id) {
@@ -602,6 +624,19 @@
       g.strokeRect(1.5, 1.5, 13, 13);
     }
 
+    // 31: Glass (Pencere Camı — Çerçeveli ve Parlama Çizgili)
+    {
+      const g = tiles[31].getContext("2d");
+      g.fillStyle = "rgba(186, 230, 253, 0.28)";
+      g.fillRect(0, 0, 16, 16);
+      g.strokeStyle = "#e0f2fe";
+      g.strokeRect(0.5, 0.5, 15, 15);
+      g.fillStyle = "#ffffff";
+      g.fillRect(3, 3, 2, 1);
+      g.fillRect(2, 4, 2, 1);
+      g.fillRect(11, 11, 2, 1);
+    }
+
     return tiles;
   }
 
@@ -882,6 +917,24 @@
       ".EEELLLEEELLLEE.","..EEEEEEEEEEEE..","...EEEEEEEEEE...","...EEEEEEEEEE...",
       "...EEEEEEEEEE...","...ETTTTTTTTE...","....TTTTTTTT....","................",
       "................","................","................","................"
+    ],
+    [ITEM.FENCE]: [
+      "................","................","...WW......WW...","...WW......WW...",
+      "..WWWWWWWWWWWW..","..WBBBBBBBBBBW..","...WW......WW...","...WW......WW...",
+      "..WWWWWWWWWWWW..","..WBBBBBBBBBBW..","...WW......WW...","...WW......WW...",
+      "...WW......WW...","...BB......BB...","................","................"
+    ],
+    [ITEM.WHEAT]: [
+      "................",".....AA..AA.....","....AYAAAYAA....","....AAYAAYAA....",
+      ".....AAAAAA.....",".....AAOOAA.....","......OOOO......","......OOOO......",
+      "......SSSS......",".......SS.......",".......SS.......","......SSSS......",
+      "................","................","................","................"
+    ],
+    [ITEM.BREAD]: [
+      "................","................","................","................",
+      "....OOOOOOOO....","..OOAAAAAAAAOO..",".OAAYYYYYYYYAAO.",".OAAAAAAAAAAAAO.",
+      ".OMMMMMMMMMMMMO.","..MMMMMMMMMMMM..","................","................",
+      "................","................","................","................"
     ]
   };
 
@@ -1052,6 +1105,23 @@
       minGrid: 2, pattern: [[ITEM.PLANKS], [ITEM.PLANKS]],
       ingredients: [{ id: ITEM.PLANKS, count: 2 }],
       output: { id: ITEM.STICK, count: 4 }
+    },
+    {
+      id: "fence", name: "Ahşap Çit (x6)", desc: "4 Tahta Kalas + 2 Çubuk → Hayvan ağılı çiti",
+      minGrid: 3,
+      pattern: [
+        [ITEM.PLANKS, ITEM.STICK, ITEM.PLANKS],
+        [ITEM.PLANKS, ITEM.STICK, ITEM.PLANKS]
+      ],
+      ingredients: [{ id: ITEM.PLANKS, count: 4 }, { id: ITEM.STICK, count: 2 }],
+      output: { id: ITEM.FENCE, count: 6 }
+    },
+    {
+      id: "bread", name: "🍞 Ekmek", desc: "3 Buğday (yan yana) → +6 Açlık doyurur",
+      minGrid: 3,
+      pattern: [[ITEM.WHEAT, ITEM.WHEAT, ITEM.WHEAT]],
+      ingredients: [{ id: ITEM.WHEAT, count: 3 }],
+      output: { id: ITEM.BREAD, count: 1 }
     },
     {
       id: "torch_coal", name: "Meşale (x4) [Kömürlü]", desc: "1 Kömür + 1 Çubuk → Geceyi aydınlatır",
@@ -1504,6 +1574,28 @@
         env.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.05 + 0.11);
         osc.connect(env); env.connect(sfxCtx.destination);
         osc.start(now + idx * 0.05); osc.stop(now + idx * 0.05 + 0.12);
+      });
+    } else if (action === "villager") {
+      const osc = sfxCtx.createOscillator();
+      const env = sfxCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(215, now);
+      osc.frequency.linearRampToValueAtTime(265, now + 0.09);
+      osc.frequency.linearRampToValueAtTime(235, now + 0.2);
+      env.gain.setValueAtTime(0.16 * volScale, now);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      osc.connect(env); env.connect(sfxCtx.destination);
+      osc.start(now); osc.stop(now + 0.23);
+    } else if (action === "feed") {
+      [587.33, 783.99, 987.77].forEach((f, idx) => {
+        const osc = sfxCtx.createOscillator();
+        const env = sfxCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now + idx * 0.055);
+        env.gain.setValueAtTime(0.14 * volScale, now + idx * 0.055);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.14);
+        osc.connect(env); env.connect(sfxCtx.destination);
+        osc.start(now + idx * 0.055); osc.stop(now + idx * 0.055 + 0.15);
       });
     }
   }
